@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" as="image" href="assets/hero-complex.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <style>
     /* Hero with realistic industrial architectural backdrop */
     .hero {
@@ -144,7 +144,6 @@
       line-height: 1.35;
     }
 
-    /* Interactive pages showcase strip */
     .showcase-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -183,7 +182,6 @@
       color: var(--text-light-muted);
     }
 
-    /* Directions cards with realistic industrial visuals */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -289,7 +287,6 @@
       background: var(--primary);
     }
 
-    /* Configurator */
     .configurator {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -418,7 +415,6 @@
     .spec-highlight span { font-size: 0.85rem; color: #d1fae5; }
     .spec-highlight strong { font-size: 1.08rem; color: #34d399; }
 
-    /* Process */
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -443,7 +439,6 @@
     .step-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
     .step-card p { font-size: 0.89rem; color: var(--text-light-muted); }
 
-    /* Reviews */
     .reviews-layout {
       display: grid;
       grid-template-columns: 1.25fr 0.75fr;
@@ -501,7 +496,6 @@
       color: var(--text);
     }
 
-    /* Auth gate box */
     .auth-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -524,7 +518,6 @@
       font-size: 0.86rem;
     }
 
-    /* Contacts */
     .contact-grid {
       display: grid;
       grid-template-columns: 0.9fr 1.1fr;
@@ -977,7 +970,7 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
   <script>
     KSApp.initNavigation();
     KSApp.initAuthUI();

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <style>
     body {
       background: #040814;
@@ -90,15 +90,8 @@
       flex-shrink: 0;
     }
 
-    .dot-yellow {
-      background: #facc15;
-      box-shadow: 0 0 10px #facc15;
-    }
-
-    .dot-green {
-      background: #22c55e;
-      box-shadow: 0 0 10px #22c55e;
-    }
+    .dot-yellow { background: #facc15; box-shadow: 0 0 10px #facc15; }
+    .dot-green { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
 
     .map-layout {
       display: grid;
@@ -117,10 +110,7 @@
       box-shadow: var(--shadow-lg);
     }
 
-    #earthMap {
-      width: 100%;
-      height: 100%;
-    }
+    #earthMap { width: 100%; height: 100%; }
 
     .map-toolbar-top {
       position: absolute;
@@ -172,15 +162,8 @@
       transition: background 0.15s, color 0.15s;
     }
 
-    .layer-btn:hover {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .layer-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    .layer-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .layer-btn.active { background: var(--primary); color: #fff; }
 
     .globe-controls {
       position: absolute;
@@ -230,10 +213,7 @@
     }
 
     .ks-marker:hover .ks-marker-core,
-    .ks-marker.selected .ks-marker-core {
-      transform: scale(1.32);
-    }
-
+    .ks-marker.selected .ks-marker-core { transform: scale(1.32); }
     .ks-marker.work .ks-marker-core { background: #facc15; }
     .ks-marker.work .ks-marker-pulse { background: rgba(250, 204, 21, 0.55); }
     .ks-marker.supplier .ks-marker-core { background: #22c55e; }
@@ -266,29 +246,10 @@
       padding: 4px 8px !important;
     }
 
-    .maplibregl-popup-close-button:hover {
-      color: #fff !important;
-      background: transparent !important;
-    }
-
-    .popup-title {
-      font-weight: 700;
-      font-size: 0.96rem;
-      margin: 6px 0 4px;
-      color: #fff;
-    }
-
-    .popup-loc {
-      font-size: 0.78rem;
-      color: #7dd3fc;
-      margin-bottom: 6px;
-    }
-
-    .popup-desc {
-      font-size: 0.83rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
+    .maplibregl-popup-close-button:hover { color: #fff !important; background: transparent !important; }
+    .popup-title { font-weight: 700; font-size: 0.96rem; margin: 6px 0 4px; color: #fff; }
+    .popup-loc { font-size: 0.78rem; color: #7dd3fc; margin-bottom: 6px; }
+    .popup-desc { font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; }
 
     .side-panel {
       background: rgba(15, 23, 42, 0.9);
@@ -308,32 +269,11 @@
       padding: 16px;
     }
 
-    .selected-card h3 {
-      font-size: 1.04rem;
-      margin: 8px 0 4px;
-      color: #fff;
-    }
+    .selected-card h3 { font-size: 1.04rem; margin: 8px 0 4px; color: #fff; }
+    .selected-card p { font-size: 0.87rem; color: var(--text-light); opacity: 0.92; line-height: 1.5; }
+    .selected-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-    .selected-card p {
-      font-size: 0.87rem;
-      color: var(--text-light);
-      opacity: 0.92;
-      line-height: 1.5;
-    }
-
-    .selected-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-
-    .points-list {
-      overflow-y: auto;
-      display: grid;
-      gap: 9px;
-      padding-right: 4px;
-    }
+    .points-list { overflow-y: auto; display: grid; gap: 9px; padding-right: 4px; }
 
     .point-item {
       padding: 12px 14px;
@@ -350,20 +290,8 @@
       border-color: var(--cyan);
     }
 
-    .point-item-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 0.91rem;
-      color: #f8fafc;
-    }
-
-    .point-item-loc {
-      font-size: 0.79rem;
-      color: var(--text-light-muted);
-      margin-top: 3px;
-    }
+    .point-item-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.91rem; color: #f8fafc; }
+    .point-item-loc { font-size: 0.79rem; color: var(--text-light-muted); margin-top: 3px; }
 
     .map-loader {
       position: absolute;
@@ -378,10 +306,7 @@
       transition: opacity 0.35s ease;
     }
 
-    .map-loader.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .map-loader.hidden { opacity: 0; pointer-events: none; }
 
     @media (max-width: 980px) {
       .map-layout { grid-template-columns: 1fr; }
@@ -476,7 +401,7 @@
   </main>
 
   <script src="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
   <script>
     KSApp.initNavigation();
     KSApp.initAuthUI();
@@ -495,30 +420,19 @@
       const toDeg = r => r * 180 / Math.PI;
       const lon1 = toRad(start[0]), lat1 = toRad(start[1]);
       const lon2 = toRad(end[0]), lat2 = toRad(end[1]);
-
-      const x1 = Math.cos(lat1) * Math.cos(lon1);
-      const y1 = Math.cos(lat1) * Math.sin(lon1);
-      const z1 = Math.sin(lat1);
-      const x2 = Math.cos(lat2) * Math.cos(lon2);
-      const y2 = Math.cos(lat2) * Math.sin(lon2);
-      const z2 = Math.sin(lat2);
-
+      const x1 = Math.cos(lat1) * Math.cos(lon1), y1 = Math.cos(lat1) * Math.sin(lon1), z1 = Math.sin(lat1);
+      const x2 = Math.cos(lat2) * Math.cos(lon2), y2 = Math.cos(lat2) * Math.sin(lon2), z2 = Math.sin(lat2);
       const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
       const omega = Math.acos(dot);
       if (omega < 1e-5) return [start, end];
-
       const sinOmega = Math.sin(omega);
       const coords = [];
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         const a = Math.sin((1 - t) * omega) / sinOmega;
         const b = Math.sin(t * omega) / sinOmega;
-        const x = a * x1 + b * x2;
-        const y = a * y1 + b * y2;
-        const z = a * z1 + b * z2;
-        const lat = toDeg(Math.atan2(z, Math.sqrt(x * x + y * y)));
-        const lon = toDeg(Math.atan2(y, x));
-        coords.push([lon, lat]);
+        const x = a * x1 + b * x2, y = a * y1 + b * y2, z = a * z1 + b * z2;
+        coords.push([toDeg(Math.atan2(y, x)), toDeg(Math.atan2(z, Math.sqrt(x * x + y * y)))]);
       }
       return coords;
     }
@@ -552,47 +466,11 @@
         }
       },
       layers: [
-        {
-          id: 'layer-satellite',
-          type: 'raster',
-          source: 'esri-satellite',
-          layout: { visibility: 'visible' }
-        },
-        {
-          id: 'layer-labels',
-          type: 'raster',
-          source: 'esri-labels',
-          layout: { visibility: 'visible' },
-          paint: { 'raster-opacity': 0.92 }
-        },
-        {
-          id: 'layer-streets',
-          type: 'raster',
-          source: 'osm-streets',
-          layout: { visibility: 'none' }
-        },
-        {
-          id: 'supply-arcs-glow',
-          type: 'line',
-          source: 'supply-arcs',
-          paint: {
-            'line-color': '#38bdf8',
-            'line-width': 4.5,
-            'line-opacity': 0.28,
-            'line-blur': 2
-          }
-        },
-        {
-          id: 'supply-arcs-core',
-          type: 'line',
-          source: 'supply-arcs',
-          paint: {
-            'line-color': '#7dd3fc',
-            'line-width': 1.8,
-            'line-opacity': 0.9,
-            'line-dasharray': [2.5, 2]
-          }
-        }
+        { id: 'layer-satellite', type: 'raster', source: 'esri-satellite', layout: { visibility: 'visible' } },
+        { id: 'layer-labels', type: 'raster', source: 'esri-labels', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 0.92 } },
+        { id: 'layer-streets', type: 'raster', source: 'osm-streets', layout: { visibility: 'none' } },
+        { id: 'supply-arcs-glow', type: 'line', source: 'supply-arcs', paint: { 'line-color': '#38bdf8', 'line-width': 4.5, 'line-opacity': 0.28, 'line-blur': 2 } },
+        { id: 'supply-arcs-core', type: 'line', source: 'supply-arcs', paint: { 'line-color': '#7dd3fc', 'line-width': 1.8, 'line-opacity': 0.9, 'line-dasharray': [2.5, 2] } }
       ]
     };
 
@@ -611,9 +489,7 @@
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
 
     map.on('style.load', () => {
-      if (typeof map.setProjection === 'function') {
-        map.setProjection({ type: 'globe' });
-      }
+      if (typeof map.setProjection === 'function') map.setProjection({ type: 'globe' });
       if (typeof map.setSky === 'function') {
         map.setSky({
           'sky-color': '#0b1e3d',
@@ -637,10 +513,7 @@
       let lastTime = performance.now();
       function step(now) {
         requestAnimationFrame(step);
-        if (document.hidden || !autoSpin || userInteracting || !isGlobe) {
-          lastTime = now;
-          return;
-        }
+        if (document.hidden || !autoSpin || userInteracting || !isGlobe) { lastTime = now; return; }
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
         if (map.getZoom() < 3.4) {
@@ -669,10 +542,7 @@
     function clearMarkers() {
       mapMarkers.forEach(m => m.marker.remove());
       mapMarkers = [];
-      if (activePopup) {
-        activePopup.remove();
-        activePopup = null;
-      }
+      if (activePopup) { activePopup.remove(); activePopup = null; }
     }
 
     function buildMapContent() {
@@ -686,16 +556,8 @@
         el.setAttribute('role', 'button');
         el.setAttribute('aria-label', pt.title);
         el.innerHTML = '<span class="ks-marker-pulse"></span><span class="ks-marker-core"></span>';
-
-        el.addEventListener('click', e => {
-          e.stopPropagation();
-          selectPoint(pt, true, true);
-        });
-
-        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-          .setLngLat([Number(pt.lon), Number(pt.lat)])
-          .addTo(map);
-
+        el.addEventListener('click', e => { e.stopPropagation(); selectPoint(pt, true, true); });
+        const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([Number(pt.lon), Number(pt.lat)]).addTo(map);
         mapMarkers.push({ id: pt.id, el, marker, pt });
       });
 
@@ -708,19 +570,13 @@
           suppliers.forEach(sup => {
             arcFeatures.push({
               type: 'Feature',
-              geometry: {
-                type: 'LineString',
-                coordinates: buildGreatCircleArc([Number(sup.lon), Number(sup.lat)], [Number(hub.lon), Number(hub.lat)])
-              }
+              geometry: { type: 'LineString', coordinates: buildGreatCircleArc([Number(sup.lon), Number(sup.lat)], [Number(hub.lon), Number(hub.lat)]) }
             });
           });
         }
       }
       const arcSource = map.getSource('supply-arcs');
-      if (arcSource) {
-        arcSource.setData({ type: 'FeatureCollection', features: arcFeatures });
-      }
-
+      if (arcSource) arcSource.setData({ type: 'FeatureCollection', features: arcFeatures });
       renderList(filtered);
     }
 
@@ -744,19 +600,10 @@
       document.getElementById('zoomCityBtn').addEventListener('click', () => {
         autoSpin = false;
         document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-        map.flyTo({
-          center: [Number(pt.lon), Number(pt.lat)],
-          zoom: 12.2,
-          pitch: 42,
-          bearing: 15,
-          duration: 1800,
-          essential: true
-        });
+        map.flyTo({ center: [Number(pt.lon), Number(pt.lat)], zoom: 12.2, pitch: 42, bearing: 15, duration: 1800, essential: true });
       });
 
-      document.querySelectorAll('.point-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.id === pt.id);
-      });
+      document.querySelectorAll('.point-item').forEach(el => el.classList.toggle('active', el.dataset.id === pt.id));
       mapMarkers.forEach(m => m.el.classList.toggle('selected', m.id === pt.id));
 
       if (openPopup) {
@@ -777,13 +624,7 @@
       if (fly) {
         autoSpin = false;
         document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-        map.flyTo({
-          center: [Number(pt.lon), Number(pt.lat)],
-          zoom: targetZoom,
-          pitch: 24,
-          duration: 1500,
-          essential: true
-        });
+        map.flyTo({ center: [Number(pt.lon), Number(pt.lat)], zoom: targetZoom, pitch: 24, duration: 1500, essential: true });
       }
     }
 
@@ -820,9 +661,7 @@
 
     document.getElementById('toggleProjectionBtn').addEventListener('click', e => {
       isGlobe = !isGlobe;
-      if (typeof map.setProjection === 'function') {
-        map.setProjection({ type: isGlobe ? 'globe' : 'mercator' });
-      }
+      if (typeof map.setProjection === 'function') map.setProjection({ type: isGlobe ? 'globe' : 'mercator' });
       e.target.textContent = isGlobe ? 'Режим: 3D-глобус' : 'Режим: 2D-карта';
     });
 

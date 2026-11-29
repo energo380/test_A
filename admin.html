@@ -6,131 +6,28 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Панель управления — Комплексные сети</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <style>
-    body {
-      background: var(--surface-alt);
-    }
-
-    .admin-wrap {
-      padding: 36px 0 72px;
-    }
-
-    .admin-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-      margin-bottom: 22px;
-    }
-
-    .login-card {
-      max-width: 440px;
-      margin: 60px auto;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .tab-btn {
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      color: var(--text-muted);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .item-row {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
-      background: #f8fafc;
-      display: grid;
-      gap: 12px;
-    }
-
-    .item-row-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .item-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
-    .gas-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .gas-bar .field {
-      flex: 1;
-      min-width: 260px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-    }
-
-    @media (max-width: 760px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
+    body { background: var(--surface-alt); }
+    .admin-wrap { padding: 36px 0 72px; }
+    .admin-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    .login-card { max-width: 440px; margin: 60px auto; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 0.92rem; cursor: pointer; color: var(--text-muted); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .item-row { border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; background: #f8fafc; display: grid; gap: 12px; }
+    .item-row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .gas-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .gas-bar .field { flex: 1; min-width: 260px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+    @media (max-width: 760px) { .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -316,13 +213,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>Тип</th>
-                    <th>Название</th>
-                    <th>Локация</th>
-                    <th>Координаты</th>
-                    <th>Действия</th>
-                  </tr>
+                  <tr><th>Тип</th><th>Название</th><th>Локация</th><th>Координаты</th><th>Действия</th></tr>
                 </thead>
                 <tbody id="mapTableBody"></tbody>
               </table>
@@ -336,13 +227,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>Логин</th>
-                    <th>ФИО</th>
-                    <th>Компания</th>
-                    <th>Телефон</th>
-                    <th>Дата регистрации</th>
-                  </tr>
+                  <tr><th>Логин</th><th>ФИО</th><th>Компания</th><th>Телефон</th><th>Дата регистрации</th></tr>
                 </thead>
                 <tbody id="usersTableBody"></tbody>
               </table>
@@ -353,7 +238,7 @@
     </div>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
   <script>
     KSApp.initNavigation();
 
@@ -361,19 +246,14 @@
     const dashboard = document.getElementById('adminDashboard');
     const logoutBtn = document.getElementById('adminLogoutBtn');
 
-    function showAlert(el, type, msg) {
-      el.className = `alert alert-${type} show`;
-      el.textContent = msg;
-    }
+    function showAlert(el, type, msg) { el.className = `alert alert-${type} show`; el.textContent = msg; }
 
     function checkAdmin() {
       const ok = KSApp.isAdminAuthenticated();
       loginBox.style.display = ok ? 'none' : 'block';
       dashboard.style.display = ok ? 'block' : 'none';
       logoutBtn.style.display = ok ? 'inline-flex' : 'none';
-      if (ok) {
-        initDashboard();
-      }
+      if (ok) initDashboard();
     }
 
     document.getElementById('adminLoginForm').addEventListener('submit', e => {
@@ -388,31 +268,20 @@
       }
     });
 
-    logoutBtn.addEventListener('click', () => {
-      KSApp.logoutAdmin();
-      window.location.href = 'index.html';
-    });
+    logoutBtn.addEventListener('click', () => { KSApp.logoutAdmin(); window.location.href = 'index.html'; });
 
     function activateTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
     }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-    });
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
 
     function updateStorageBadge() {
       const url = KSApp.getGasUrl();
       document.getElementById('gasUrlInput').value = url;
       const badge = document.getElementById('storageBadge');
-      if (url) {
-        badge.textContent = 'Подключено к Google Sheets';
-        badge.className = 'pill-status pill-green';
-      } else {
-        badge.textContent = 'Локальный режим';
-        badge.className = 'pill-status pill-blue';
-      }
+      if (url) { badge.textContent = 'Подключено к Google Sheets'; badge.className = 'pill-status pill-green'; }
+      else { badge.textContent = 'Локальный режим'; badge.className = 'pill-status pill-blue'; }
     }
 
     document.getElementById('saveGasBtn').addEventListener('click', () => {
@@ -424,12 +293,8 @@
 
     document.getElementById('pingGasBtn').addEventListener('click', async () => {
       const alertEl = document.getElementById('gasAlert');
-      try {
-        const res = await KSApp.pingGas();
-        showAlert(alertEl, 'success', `Связь с Google Таблицей установлена! (${res.spreadsheet || 'OK'})`);
-      } catch (err) {
-        showAlert(alertEl, 'error', err.message);
-      }
+      try { const res = await KSApp.pingGas(); showAlert(alertEl, 'success', `Связь с Google Таблицей установлена! (${res.spreadsheet || 'OK'})`); }
+      catch (err) { showAlert(alertEl, 'error', err.message); }
     });
 
     document.getElementById('refreshAllBtn').addEventListener('click', () => loadAllData());
@@ -442,10 +307,7 @@
       document.getElementById('ptLocation').value = parts.slice(2).join(',');
     });
 
-    document.getElementById('resetPointBtn').addEventListener('click', () => {
-      document.getElementById('mapPointForm').reset();
-      document.getElementById('ptId').value = '';
-    });
+    document.getElementById('resetPointBtn').addEventListener('click', () => { document.getElementById('mapPointForm').reset(); document.getElementById('ptId').value = ''; });
 
     document.getElementById('mapPointForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -461,54 +323,33 @@
           year: document.getElementById('ptYear').value,
           description: document.getElementById('ptDesc').value
         });
-        document.getElementById('mapPointForm').reset();
-        document.getElementById('ptId').value = '';
+        document.getElementById('mapPointForm').reset(); document.getElementById('ptId').value = '';
         showAlert(alertEl, 'success', 'Точка сохранена и отобразится на 3D-карте!');
         loadMapPoints();
-      } catch (err) {
-        showAlert(alertEl, 'error', err.message);
-      }
+      } catch (err) { showAlert(alertEl, 'error', err.message); }
     });
 
-    let cachedRequests = [];
-    let cachedReviews = [];
-    let cachedPoints = [];
+    let cachedRequests = [], cachedReviews = [], cachedPoints = [];
 
     async function loadRequests() {
       cachedRequests = await KSApp.getRequests();
       document.getElementById('cntReq').textContent = cachedRequests.length;
       const box = document.getElementById('requestsAdminList');
-      if (!cachedRequests.length) {
-        box.innerHTML = '<p style="color:var(--text-muted);">Заявок пока нет. Оставьте тестовую заявку на главной странице.</p>';
-        return;
-      }
+      if (!cachedRequests.length) { box.innerHTML = '<p style="color:var(--text-muted);">Заявок пока нет. Оставьте тестовую заявку на главной странице.</p>'; return; }
       box.innerHTML = cachedRequests.map(r => `
         <div class="item-row" data-id="${KSApp.escapeHtml(r.id)}">
           <div class="item-row-head">
-            <div>
-              <strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone)} • логин: <code>${KSApp.escapeHtml(r.login)}</code>
-            </div>
+            <div><strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone)} • логин: <code>${KSApp.escapeHtml(r.login)}</code></div>
             <div class="item-actions">
               <button type="button" class="btn btn-success btn-sm" onclick="saveReq('${KSApp.escapeHtml(r.id)}')">Сохранить</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="delReq('${KSApp.escapeHtml(r.id)}')">Удалить</button>
             </div>
           </div>
           <div class="form-row">
-            <div class="field">
-              <label>Дата и время (корректируется админом)</label>
-              <input type="text" class="req-date" value="${KSApp.escapeHtml(r.createdAt)}" />
-            </div>
-            <div class="field">
-              <label>Статус</label>
-              <select class="req-status">
-                ${['Новая', 'В работе', 'Выполнена', 'Архив'].map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-              </select>
-            </div>
+            <div class="field"><label>Дата и время (корректируется админом)</label><input type="text" class="req-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
+            <div class="field"><label>Статус</label><select class="req-status">${['Новая', 'В работе', 'Выполнена', 'Архив'].map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           </div>
-          <div class="field">
-            <label>Текст заявки</label>
-            <textarea rows="3" class="req-msg">${KSApp.escapeHtml(r.message)}</textarea>
-          </div>
+          <div class="field"><label>Текст заявки</label><textarea rows="3" class="req-msg">${KSApp.escapeHtml(r.message)}</textarea></div>
         </div>
       `).join('');
     }
@@ -517,65 +358,33 @@
       const row = document.querySelector(`#requestsAdminList .item-row[data-id="${id}"]`);
       const orig = cachedRequests.find(r => r.id === id);
       if (!row || !orig) return;
-      const updated = {
-        ...orig,
-        createdAt: row.querySelector('.req-date').value.trim(),
-        status: row.querySelector('.req-status').value,
-        message: row.querySelector('.req-msg').value.trim()
-      };
-      await KSApp.updateRequest(updated);
-      alert('Заявка обновлена!');
-      loadRequests();
+      await KSApp.updateRequest({ ...orig, createdAt: row.querySelector('.req-date').value.trim(), status: row.querySelector('.req-status').value, message: row.querySelector('.req-msg').value.trim() });
+      alert('Заявка обновлена!'); loadRequests();
     };
-
-    window.delReq = async id => {
-      if (!confirm('Удалить эту заявку?')) return;
-      await KSApp.deleteRequest(id);
-      loadRequests();
-    };
+    window.delReq = async id => { if (!confirm('Удалить эту заявку?')) return; await KSApp.deleteRequest(id); loadRequests(); };
 
     async function loadReviews() {
       cachedReviews = await KSApp.getReviews(true);
       document.getElementById('cntRev').textContent = cachedReviews.length;
       const box = document.getElementById('reviewsAdminList');
-      if (!cachedReviews.length) {
-        box.innerHTML = '<p style="color:var(--text-muted);">Отзывов пока нет.</p>';
-        return;
-      }
+      if (!cachedReviews.length) { box.innerHTML = '<p style="color:var(--text-muted);">Отзывов пока нет.</p>'; return; }
       box.innerHTML = cachedReviews.map(r => {
         const isPub = r.published !== false && r.published !== 'false';
         return `
           <div class="item-row" data-id="${KSApp.escapeHtml(r.id)}">
             <div class="item-row-head">
-              <div>
-                <strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone || '')}
-              </div>
+              <div><strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone || '')}</div>
               <div class="item-actions">
                 <button type="button" class="btn btn-success btn-sm" onclick="saveRev('${KSApp.escapeHtml(r.id)}')">Сохранить</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="delRev('${KSApp.escapeHtml(r.id)}')">Удалить</button>
               </div>
             </div>
             <div class="grid-3">
-              <div class="field">
-                <label>Дата и время (корректируется админом)</label>
-                <input type="text" class="rev-date" value="${KSApp.escapeHtml(r.createdAt)}" />
-              </div>
-              <div class="field">
-                <label>Оценка (1–5)</label>
-                <input type="number" min="1" max="5" class="rev-rating" value="${Number(r.rating) || 5}" />
-              </div>
-              <div class="field">
-                <label>Видимость на сайте</label>
-                <select class="rev-pub">
-                  <option value="true" ${isPub ? 'selected' : ''}>Опубликован</option>
-                  <option value="false" ${!isPub ? 'selected' : ''}>Скрыт</option>
-                </select>
-              </div>
+              <div class="field"><label>Дата и время (корректируется админом)</label><input type="text" class="rev-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
+              <div class="field"><label>Оценка (1–5)</label><input type="number" min="1" max="5" class="rev-rating" value="${Number(r.rating) || 5}" /></div>
+              <div class="field"><label>Видимость на сайте</label><select class="rev-pub"><option value="true" ${isPub ? 'selected' : ''}>Опубликован</option><option value="false" ${!isPub ? 'selected' : ''}>Скрыт</option></select></div>
             </div>
-            <div class="field">
-              <label>Текст отзыва</label>
-              <textarea rows="3" class="rev-text">${KSApp.escapeHtml(r.text)}</textarea>
-            </div>
+            <div class="field"><label>Текст отзыва</label><textarea rows="3" class="rev-text">${KSApp.escapeHtml(r.text)}</textarea></div>
           </div>
         `;
       }).join('');
@@ -585,35 +394,17 @@
       const row = document.querySelector(`#reviewsAdminList .item-row[data-id="${id}"]`);
       const orig = cachedReviews.find(r => r.id === id);
       if (!row || !orig) return;
-      const updated = {
-        ...orig,
-        createdAt: row.querySelector('.rev-date').value.trim(),
-        rating: Number(row.querySelector('.rev-rating').value) || 5,
-        published: row.querySelector('.rev-pub').value === 'true',
-        text: row.querySelector('.rev-text').value.trim()
-      };
-      await KSApp.updateReview(updated);
-      alert('Отзыв обновлён!');
-      loadReviews();
+      await KSApp.updateReview({ ...orig, createdAt: row.querySelector('.rev-date').value.trim(), rating: Number(row.querySelector('.rev-rating').value) || 5, published: row.querySelector('.rev-pub').value === 'true', text: row.querySelector('.rev-text').value.trim() });
+      alert('Отзыв обновлён!'); loadReviews();
     };
-
-    window.delRev = async id => {
-      if (!confirm('Удалить этот отзыв?')) return;
-      await KSApp.deleteReview(id);
-      loadReviews();
-    };
+    window.delRev = async id => { if (!confirm('Удалить этот отзыв?')) return; await KSApp.deleteReview(id); loadReviews(); };
 
     async function loadMapPoints() {
       cachedPoints = await KSApp.getMapPoints();
       document.getElementById('cntMap').textContent = cachedPoints.length;
-      const tbody = document.getElementById('mapTableBody');
-      tbody.innerHTML = cachedPoints.map(p => `
+      document.getElementById('mapTableBody').innerHTML = cachedPoints.map(p => `
         <tr>
-          <td>
-            <span class="pill-status ${p.type === 'supplier' ? 'pill-green' : 'pill-yellow'}">
-              ${p.type === 'supplier' ? '🟢 Поставка' : '🟡 Работы'}
-            </span>
-          </td>
+          <td><span class="pill-status ${p.type === 'supplier' ? 'pill-green' : 'pill-yellow'}">${p.type === 'supplier' ? '🟢 Поставка' : '🟡 Работы'}</span></td>
           <td><strong>${KSApp.escapeHtml(p.title)}</strong></td>
           <td>${KSApp.escapeHtml(p.location)}</td>
           <td><code>${Number(p.lat).toFixed(2)}, ${Number(p.lon).toFixed(2)}</code></td>
@@ -626,8 +417,7 @@
     }
 
     window.editPoint = id => {
-      const p = cachedPoints.find(x => x.id === id);
-      if (!p) return;
+      const p = cachedPoints.find(x => x.id === id); if (!p) return;
       document.getElementById('ptId').value = p.id;
       document.getElementById('ptType').value = p.type;
       document.getElementById('ptTitle').value = p.title;
@@ -638,42 +428,18 @@
       document.getElementById('ptDesc').value = p.description || '';
       document.getElementById('map-admin').scrollIntoView({ behavior: 'smooth' });
     };
-
-    window.delPoint = async id => {
-      if (!confirm('Удалить эту точку с карты?')) return;
-      await KSApp.deleteMapPoint(id);
-      loadMapPoints();
-    };
+    window.delPoint = async id => { if (!confirm('Удалить эту точку с карты?')) return; await KSApp.deleteMapPoint(id); loadMapPoints(); };
 
     async function loadUsers() {
       const users = await KSApp.getUsers();
       document.getElementById('cntUsr').textContent = users.length;
       const tbody = document.getElementById('usersTableBody');
-      if (!users.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">Пока нет зарегистрированных абонентов.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = users.map(u => `
-        <tr>
-          <td><code>${KSApp.escapeHtml(u.login)}</code></td>
-          <td>${KSApp.escapeHtml(u.fio)}</td>
-          <td>${KSApp.escapeHtml(u.company)}</td>
-          <td>${KSApp.escapeHtml(u.phone)}</td>
-          <td>${KSApp.escapeHtml(u.createdAt || '')}</td>
-        </tr>
-      `).join('');
+      if (!users.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">Пока нет зарегистрированных абонентов.</td></tr>'; return; }
+      tbody.innerHTML = users.map(u => `<tr><td><code>${KSApp.escapeHtml(u.login)}</code></td><td>${KSApp.escapeHtml(u.fio)}</td><td>${KSApp.escapeHtml(u.company)}</td><td>${KSApp.escapeHtml(u.phone)}</td><td>${KSApp.escapeHtml(u.createdAt || '')}</td></tr>`).join('');
     }
 
-    async function loadAllData() {
-      await Promise.all([loadRequests(), loadReviews(), loadMapPoints(), loadUsers()]);
-    }
-
-    function initDashboard() {
-      updateStorageBadge();
-      if (window.location.hash === '#map-admin') activateTab('map');
-      loadAllData();
-    }
-
+    async function loadAllData() { await Promise.all([loadRequests(), loadReviews(), loadMapPoints(), loadUsers()]); }
+    function initDashboard() { updateStorageBadge(); if (window.location.hash === '#map-admin') activateTab('map'); loadAllData(); }
     checkAdmin();
   </script>
 </body>
