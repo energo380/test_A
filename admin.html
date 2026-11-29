@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Панель администратора — Комплексные сети</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Панель управления — Комплексные сети</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
   <style>
@@ -145,7 +146,7 @@
         </div>
         <div class="logo-text">
           <strong>Комплексные сети</strong>
-          <span>Панель администратора</span>
+          <span>Панель управления</span>
         </div>
       </a>
 
@@ -153,11 +154,10 @@
         <a href="index.html">Главная</a>
         <a href="map.html">Карта поставок</a>
         <a href="3d-tour.html">3D-объект</a>
-        <a href="admin.html" class="active">Админ</a>
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-outline-light btn-sm" id="adminLogoutBtn" style="display:none;">Выйти</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="adminLogoutBtn" style="display:none;">Выйти на сайт</button>
         <button class="menu-toggle" id="menuToggle" aria-label="Меню">☰</button>
       </div>
     </div>
@@ -165,34 +165,36 @@
 
   <main class="admin-wrap">
     <div class="container">
-      <!-- Admin Login Gate -->
       <div class="admin-card login-card" id="adminLoginBox">
-        <h2 style="margin-bottom:8px;">Вход администратора</h2>
+        <h2 style="margin-bottom:8px;">Авторизация</h2>
         <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;">
-          Пароль для тестирования по умолчанию: <code>admin123</code> (вы сможете сменить его в <code>admin.html</code> и <code>Code.gs</code>).
+          Для доступа к разделу введите учётные данные или выполните вход через форму «Войти / Регистрация» на главной странице.
         </p>
         <form id="adminLoginForm" style="display:grid;gap:14px;">
           <div class="field">
-            <label for="adminPassInput">Пароль администратора</label>
-            <input type="password" id="adminPassInput" placeholder="Введите пароль" required />
+            <label for="adminLoginInput">Логин</label>
+            <input type="text" id="adminLoginInput" autocomplete="username" placeholder="Введите логин" required />
           </div>
-          <button type="submit" class="btn btn-primary">Войти в панель управления</button>
+          <div class="field">
+            <label for="adminPassInput">Пароль</label>
+            <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Введите пароль" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Войти</button>
+          <a href="index.html" class="btn btn-outline">← Вернуться на главную</a>
           <div class="alert alert-error" id="adminLoginErr"></div>
         </form>
       </div>
 
-      <!-- Main Admin Dashboard -->
       <div id="adminDashboard" style="display:none;">
-        <!-- Google Sheets Connection -->
         <div class="admin-card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <div>
               <h3>Подключение Google Таблицы (Google Sheets)</h3>
               <p style="font-size:0.88rem;color:var(--text-muted);">
-                Вставьте URL веб-приложения Google Apps Script (инструкция — в файле <code>GOOGLE_SHEETS_SETUP.md</code> в репозитории). Пока поле пустое, данные сохраняются локально в браузере для тестирования.
+                Вставьте URL веб-приложения Google Apps Script (инструкция — в файле <code>GOOGLE_SHEETS_SETUP.md</code> в репозитории). Пока поле пустое, данные сохраняются локально в браузере.
               </p>
             </div>
-            <span class="pill-status pill-blue" id="storageBadge">Локальный демо-режим</span>
+            <span class="pill-status pill-blue" id="storageBadge">Локальный режим</span>
           </div>
 
           <div class="gas-bar">
@@ -207,7 +209,6 @@
           <div class="alert" id="gasAlert" style="margin-top:12px;"></div>
         </div>
 
-        <!-- Tabs -->
         <div class="tabs">
           <button type="button" class="tab-btn active" data-tab="requests">Заявки (<span id="cntReq">0</span>)</button>
           <button type="button" class="tab-btn" data-tab="reviews">Отзывы (<span id="cntRev">0</span>)</button>
@@ -215,7 +216,6 @@
           <button type="button" class="tab-btn" data-tab="users">Абоненты (<span id="cntUsr">0</span>)</button>
         </div>
 
-        <!-- Tab 1: Requests -->
         <section class="tab-panel active" id="panel-requests">
           <div class="admin-card">
             <h3 style="margin-bottom:14px;">Управление заявками (редактирование текста, статуса и даты/времени)</h3>
@@ -223,7 +223,6 @@
           </div>
         </section>
 
-        <!-- Tab 2: Reviews -->
         <section class="tab-panel" id="panel-reviews">
           <div class="admin-card">
             <h3 style="margin-bottom:14px;">Управление отзывами (корректировка текста, оценки, публикации и даты/времени)</h3>
@@ -231,7 +230,6 @@
           </div>
         </section>
 
-        <!-- Tab 3: Map Points -->
         <section class="tab-panel" id="panel-map">
           <div class="admin-card" id="map-admin">
             <h3 style="margin-bottom:6px;">Добавить или изменить точку на 3D-карте</h3>
@@ -332,7 +330,6 @@
           </div>
         </section>
 
-        <!-- Tab 4: Users -->
         <section class="tab-panel" id="panel-users">
           <div class="admin-card">
             <h3 style="margin-bottom:14px;">Зарегистрированные абоненты</h3>
@@ -360,10 +357,6 @@
   <script>
     KSApp.initNavigation();
 
-    // Простой пароль администратора для демо-версии (измените перед публикацией)
-    const ADMIN_PASSWORD = 'admin123';
-    const ADMIN_KEY = 'ks_admin_logged_v1';
-
     const loginBox = document.getElementById('adminLoginBox');
     const dashboard = document.getElementById('adminDashboard');
     const logoutBtn = document.getElementById('adminLogoutBtn');
@@ -374,7 +367,7 @@
     }
 
     function checkAdmin() {
-      const ok = sessionStorage.getItem(ADMIN_KEY) === '1';
+      const ok = KSApp.isAdminAuthenticated();
       loginBox.style.display = ok ? 'none' : 'block';
       dashboard.style.display = ok ? 'block' : 'none';
       logoutBtn.style.display = ok ? 'inline-flex' : 'none';
@@ -385,21 +378,21 @@
 
     document.getElementById('adminLoginForm').addEventListener('submit', e => {
       e.preventDefault();
+      const login = document.getElementById('adminLoginInput').value;
       const pass = document.getElementById('adminPassInput').value;
-      if (pass === ADMIN_PASSWORD) {
-        sessionStorage.setItem(ADMIN_KEY, '1');
+      if (KSApp.verifyAdminCredentials(login, pass)) {
+        KSApp.setAdminAuthenticated(true);
         checkAdmin();
       } else {
-        showAlert(document.getElementById('adminLoginErr'), 'error', 'Неверный пароль администратора.');
+        showAlert(document.getElementById('adminLoginErr'), 'error', 'Неверный логин или пароль.');
       }
     });
 
     logoutBtn.addEventListener('click', () => {
-      sessionStorage.removeItem(ADMIN_KEY);
-      checkAdmin();
+      KSApp.logoutAdmin();
+      window.location.href = 'index.html';
     });
 
-    // Tabs
     function activateTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
@@ -409,7 +402,6 @@
       btn.addEventListener('click', () => activateTab(btn.dataset.tab));
     });
 
-    // Google Sheets config
     function updateStorageBadge() {
       const url = KSApp.getGasUrl();
       document.getElementById('gasUrlInput').value = url;
@@ -418,7 +410,7 @@
         badge.textContent = 'Подключено к Google Sheets';
         badge.className = 'pill-status pill-green';
       } else {
-        badge.textContent = 'Локальный демо-режим';
+        badge.textContent = 'Локальный режим';
         badge.className = 'pill-status pill-blue';
       }
     }
@@ -442,7 +434,6 @@
 
     document.getElementById('refreshAllBtn').addEventListener('click', () => loadAllData());
 
-    // Preset selector for map coordinates
     document.getElementById('ptPreset').addEventListener('change', e => {
       if (!e.target.value) return;
       const parts = e.target.value.split(',');
@@ -479,7 +470,6 @@
       }
     });
 
-    // --- Loaders ---
     let cachedRequests = [];
     let cachedReviews = [];
     let cachedPoints = [];

@@ -1,24 +1,24 @@
 /**
- * Общий модуль данных, авторизации абонентов и синхронизации с Google Sheets
- * для сайта ООО «Комплексные сети».
- *
- * Как подключить Google Таблицу:
- * 1. Разверните скрипт из google-apps-script/Code.gs как Веб-приложение (см. GOOGLE_SHEETS_SETUP.md).
- * 2. Вставьте полученный URL в DEFAULT_GAS_URL ниже ИЛИ введите его в панели администратора (admin.html).
+ * Общий модуль данных, авторизации абонентов, скрытого входа администратора
+ * и синхронизации с Google Sheets для сайта ООО «Комплексные сети».
  */
 const KSApp = (() => {
-  // Можно вписать URL Google Apps Script прямо сюда, чтобы он работал у всех посетителей сразу:
   const DEFAULT_GAS_URL = '';
 
   const KEYS = {
     gasUrl: 'ks_gas_url_v1',
     session: 'ks_user_session_v1',
-    adminAuth: 'ks_admin_auth_v1',
+    adminAuth: 'ks_admin_logged_v2',
     users: 'ks_demo_users_v1',
     requests: 'ks_demo_requests_v1',
     reviews: 'ks_demo_reviews_v1',
     mapPoints: 'ks_demo_map_points_v1'
   };
+
+  // SHA-256 хеши учётных данных администратора (с солью)
+  const ADMIN_SALT = 'ks-salt-2026:';
+  const ADMIN_LOGIN_HASH = '300a8c417e445dd21eb4dd6ad9998b208f8c38435178e70a72f6905345e0f2dc';
+  const ADMIN_PASS_HASH = '2d492441edfbbdab9fc1d9101cb7c24db9da333ebf57299bcc80b428ed690248';
 
   const DEFAULT_MAP_POINTS = [
     {
@@ -148,6 +148,108 @@ const KSApp = (() => {
     }
   ];
 
+  // Чистый синхронный SHA-256 (работает и на HTTPS, и на localhost, и на file://)
+  function sha256(ascii) {
+    function rightRotate(v, amount) {
+      return (v >>> amount) | (v << (32 - amount));
+    }
+    const maxWord = 4294967296;
+    const words = [];
+    const bytes = new TextEncoder().encode(ascii);
+    const bitLen = bytes.length * 8;
+
+    let hash = sha256.h || (sha256.h = []);
+    const k = sha256.k || (sha256.k = []);
+    let primeCounter = k.length;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    hash = hash.slice(0, 8);
+
+    const padded = new Uint8Array(bytes.length + 1);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    for (let i = 0; i < padded.length; i++) {
+      words[i >> 2] |= padded[i] << ((3 - (i & 3)) * 8);
+    }
+    while ((words.length % 16) !== 14) words.push(0);
+    words.push(Math.floor(bitLen / maxWord));
+    words.push(bitLen & 0xffffffff);
+
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = (hash[7]
+          + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0)) | 0;
+        const temp2 = ((rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]))) | 0;
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+      result += (hash[i] >>> 0).toString(16).padStart(8, '0');
+    }
+    return result;
+  }
+
+  function normalizeAdminDigits(val) {
+    return String(val || '').replace(/[\s,.-]+/g, '');
+  }
+
+  function isReservedAdminLogin(login) {
+    const norm = normalizeAdminDigits(login);
+    return sha256(ADMIN_SALT + norm) === ADMIN_LOGIN_HASH;
+  }
+
+  function verifyAdminCredentials(login, password) {
+    const normLogin = normalizeAdminDigits(login);
+    const normPass = normalizeAdminDigits(password);
+    return (
+      sha256(ADMIN_SALT + normLogin) === ADMIN_LOGIN_HASH &&
+      sha256(ADMIN_SALT + normPass) === ADMIN_PASS_HASH
+    );
+  }
+
+  function isAdminAuthenticated() {
+    try {
+      return sessionStorage.getItem(KEYS.adminAuth) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function setAdminAuthenticated(ok) {
+    try {
+      if (ok) sessionStorage.setItem(KEYS.adminAuth, '1');
+      else sessionStorage.removeItem(KEYS.adminAuth);
+    } catch {}
+  }
+
+  function logoutAdmin() {
+    setAdminAuthenticated(false);
+  }
+
   function getGasUrl() {
     return (localStorage.getItem(KEYS.gasUrl) || DEFAULT_GAS_URL || '').trim();
   }
@@ -196,7 +298,7 @@ const KSApp = (() => {
     return data;
   }
 
-  // --- Auth (Subscribers) ---
+  // --- Auth (Subscribers + Hidden Admin Redirect) ---
   function getCurrentUser() {
     try {
       const raw = localStorage.getItem(KEYS.session);
@@ -216,6 +318,9 @@ const KSApp = (() => {
     const cleanLogin = login.trim();
     if (!cleanLogin || !password || !fio.trim() || !company.trim() || !phone.trim()) {
       throw new Error('Заполните все обязательные поля: логин, пароль, ФИО, компания и телефон.');
+    }
+    if (isReservedAdminLogin(cleanLogin)) {
+      throw new Error('Этот логин недоступен для регистрации. Выберите другой логин.');
     }
 
     const userRecord = {
@@ -247,9 +352,14 @@ const KSApp = (() => {
   }
 
   async function loginUser(login, password) {
-    const cleanLogin = login.trim();
+    const cleanLogin = (login || '').trim();
     if (!cleanLogin || !password) {
       throw new Error('Введите логин и пароль.');
+    }
+
+    if (verifyAdminCredentials(cleanLogin, password)) {
+      setAdminAuthenticated(true);
+      return { isAdmin: true };
     }
 
     if (getGasUrl()) {
@@ -451,7 +561,6 @@ const KSApp = (() => {
     return await callGas('ping');
   }
 
-  // --- Shared UI helpers ---
   function initNavigation() {
     const toggle = document.getElementById('menuToggle');
     const nav = document.getElementById('mainNav');
@@ -459,6 +568,166 @@ const KSApp = (() => {
       toggle.addEventListener('click', () => nav.classList.toggle('open'));
       nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
     }
+  }
+
+  function ensureAuthModalDom() {
+    if (document.getElementById('authModal')) return;
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal">
+          <button type="button" class="modal-close" id="closeAuthModal" aria-label="Закрыть">×</button>
+          <h3 id="authModalTitle">Личный кабинет абонента</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">
+            Логин и пароль запоминаются — при следующем визите вы сможете сразу отправлять заявки и отзывы.
+          </p>
+          <div class="modal-tabs">
+            <button type="button" class="modal-tab active" data-tab="login">Вход</button>
+            <button type="button" class="modal-tab" data-tab="register">Регистрация</button>
+          </div>
+          <form id="loginForm" style="display:grid;gap:12px;">
+            <div class="field">
+              <label for="loginUsername">Логин *</label>
+              <input type="text" id="loginUsername" autocomplete="username" required placeholder="Ваш логин" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Пароль *</label>
+              <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Ваш пароль" />
+            </div>
+            <button type="submit" class="btn btn-primary">Войти</button>
+          </form>
+          <form id="registerForm" style="display:none;gap:12px;">
+            <div class="form-row">
+              <div class="field">
+                <label for="regLogin">1. Логин *</label>
+                <input type="text" id="regLogin" required placeholder="ivan_petrov" />
+              </div>
+              <div class="field">
+                <label for="regPassword">2. Пароль *</label>
+                <input type="password" id="regPassword" required placeholder="Придумайте пароль" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="regFio">3. Фамилия, Имя, Отчество *</label>
+              <input type="text" id="regFio" required placeholder="Иванов Иван Иванович" />
+            </div>
+            <div class="field">
+              <label for="regCompany">4. Компания *</label>
+              <input type="text" id="regCompany" required placeholder="ООО «АвтоТранс»" />
+            </div>
+            <div class="field">
+              <label for="regPhone">5. Номер телефона *</label>
+              <input type="tel" id="regPhone" required placeholder="+7 (999) 123-45-67" />
+            </div>
+            <button type="submit" class="btn btn-accent">Зарегистрироваться и войти</button>
+          </form>
+          <div class="alert" id="authAlert" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrapper.firstElementChild);
+  }
+
+  function initAuthUI() {
+    ensureAuthModalDom();
+    const authModal = document.getElementById('authModal');
+    const headerAuthBtn = document.getElementById('headerAuthBtn');
+    const closeAuthModal = document.getElementById('closeAuthModal');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authAlert = document.getElementById('authAlert');
+    const modalTabs = authModal.querySelectorAll('.modal-tab');
+
+    function showAuthAlert(type, msg) {
+      authAlert.className = `alert alert-${type} show`;
+      authAlert.textContent = msg;
+    }
+
+    function switchTab(tab) {
+      modalTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      loginForm.style.display = tab === 'login' ? 'grid' : 'none';
+      registerForm.style.display = tab === 'register' ? 'grid' : 'none';
+    }
+
+    function openAuthModal(tab = 'login') {
+      authAlert.className = 'alert';
+      switchTab(tab);
+      authModal.classList.add('open');
+      const firstInput = tab === 'login'
+        ? document.getElementById('loginUsername')
+        : document.getElementById('regLogin');
+      if (firstInput) setTimeout(() => firstInput.focus(), 40);
+    }
+
+    modalTabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    closeAuthModal.addEventListener('click', () => authModal.classList.remove('open'));
+    authModal.addEventListener('click', e => {
+      if (e.target === authModal) authModal.classList.remove('open');
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && authModal.classList.contains('open')) {
+        authModal.classList.remove('open');
+      }
+    });
+
+    if (headerAuthBtn) {
+      const updateHeaderBtn = () => {
+        const user = getCurrentUser();
+        headerAuthBtn.textContent = user ? `${user.login} (Выйти)` : 'Войти / Регистрация';
+      };
+      headerAuthBtn.addEventListener('click', () => {
+        const user = getCurrentUser();
+        if (user) {
+          if (confirm(`Вы вошли как ${user.fio} (${user.login}). Выйти из аккаунта?`)) {
+            logoutUser();
+          }
+        } else {
+          openAuthModal('login');
+        }
+      });
+      window.addEventListener('ks:auth-changed', updateHeaderBtn);
+      updateHeaderBtn();
+    }
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const result = await loginUser(
+          document.getElementById('loginUsername').value,
+          document.getElementById('loginPassword').value
+        );
+        if (result && result.isAdmin) {
+          authModal.classList.remove('open');
+          loginForm.reset();
+          window.location.href = 'admin.html';
+          return;
+        }
+        authModal.classList.remove('open');
+        loginForm.reset();
+      } catch (err) {
+        showAuthAlert('error', err.message);
+      }
+    });
+
+    registerForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await registerUser({
+          login: document.getElementById('regLogin').value,
+          password: document.getElementById('regPassword').value,
+          fio: document.getElementById('regFio').value,
+          company: document.getElementById('regCompany').value,
+          phone: document.getElementById('regPhone').value
+        });
+        authModal.classList.remove('open');
+        registerForm.reset();
+      } catch (err) {
+        showAuthAlert('error', err.message);
+      }
+    });
+
+    window.openAuthModal = openAuthModal;
+    return { openAuthModal };
   }
 
   function escapeHtml(str) {
@@ -478,6 +747,10 @@ const KSApp = (() => {
     registerUser,
     loginUser,
     logoutUser,
+    verifyAdminCredentials,
+    isAdminAuthenticated,
+    setAdminAuthenticated,
+    logoutAdmin,
     getUsers,
     getRequests,
     addRequest,
@@ -491,6 +764,7 @@ const KSApp = (() => {
     saveMapPoint,
     deleteMapPoint,
     initNavigation,
+    initAuthUI,
     escapeHtml
   };
 })();
