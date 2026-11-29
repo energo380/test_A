@@ -3,237 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Комплексные сети — Технологическое оборудование, автомойки и очистка стоков</title>
-  <meta name="description" content="ООО «Комплексные сети»: мойки высокого давления Kärcher и аналоги для легковых и грузовых автомобилей, системы очистки сточных вод, оборотное водоснабжение и промышленная автоматизация." />
+  <title>Комплексные сети — Технологическое оборудование, автомойки, очистка стоков и прачечные</title>
+  <meta name="description" content="ООО «Комплексные сети»: мойки высокого давления Kärcher и аналоги для легковых и грузовых авто, очистка сточных вод, прачечные сооружения и промышленная автоматизация." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
-    :root {
-      --bg: #0b1120;
-      --bg-soft: #111827;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --border: #e2e8f0;
-      --border-dark: rgba(148, 163, 184, 0.18);
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-light: #e2e8f0;
-      --text-light-muted: #94a3b8;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --cyan: #38bdf8;
-      --accent: #facc15;
-      --accent-dark: #eab308;
-      --success: #10b981;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.25);
-      --container: 1200px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
-      color: var(--text);
-      background: var(--surface);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-dark);
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 76px;
-      gap: 20px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: #fff;
-    }
-
-    .logo-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-      flex-shrink: 0;
-    }
-
-    .logo-text strong {
-      display: block;
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      line-height: 1.2;
-    }
-
-    .logo-text span {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--text-light-muted);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      color: var(--text-light);
-      font-size: 0.94rem;
-      font-weight: 500;
-    }
-
-    .nav a {
-      transition: color 0.2s;
-    }
-
-    .nav a:hover {
-      color: var(--cyan);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      font-size: 0.95rem;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #0f172a;
-      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
-    }
-
-    .btn-accent:hover {
-      background: var(--accent-dark);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-outline-light {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-    }
-
-    .btn-outline-light:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .menu-toggle {
-      display: none;
-      background: transparent;
-      border: 1px solid var(--border-dark);
-      color: #fff;
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      cursor: pointer;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Hero */
+    /* Hero with atmospheric industrial/water SVG backdrop */
     .hero {
       position: relative;
       background:
-        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.2), transparent 42%),
-        radial-gradient(circle at 15% 85%, rgba(250, 204, 21, 0.1), transparent 40%),
-        linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #13223b 100%);
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.22), transparent 44%),
+        radial-gradient(circle at 15% 85%, rgba(250, 204, 21, 0.12), transparent 42%),
+        linear-gradient(160deg, #070d1a 0%, #0f172a 55%, #122644 100%);
       color: #fff;
-      padding: 88px 0 96px;
+      padding: 84px 0 92px;
       overflow: hidden;
     }
 
+    .hero-bg-art {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+    }
+
     .hero-grid {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
+      gap: 44px;
       align-items: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-
-    .badge-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
     }
 
     .hero h1 {
-      font-size: clamp(2.1rem, 4vw, 3.25rem);
-      line-height: 1.15;
+      font-size: clamp(2.05rem, 3.8vw, 3.15rem);
+      line-height: 1.14;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 20px;
+      margin: 18px 0 20px;
     }
 
     .hero h1 span {
@@ -241,238 +49,204 @@
     }
 
     .hero p {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       color: var(--text-light);
-      opacity: 0.9;
-      max-width: 600px;
-      margin-bottom: 32px;
+      opacity: 0.92;
+      max-width: 620px;
+      margin-bottom: 28px;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 36px;
+      gap: 12px;
+      margin-bottom: 30px;
     }
 
     .hero-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .hero-tag {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-light-muted);
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-dark);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
     }
 
     .hero-panel {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 20px;
-      padding: 28px;
+      padding: 26px;
       box-shadow: var(--shadow-lg);
       backdrop-filter: blur(10px);
     }
 
     .hero-panel-title {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--cyan);
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .metrics-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     .metric-card {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
     }
 
     .metric-value {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
       color: #fff;
       line-height: 1.15;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .metric-value.accent {
-      color: var(--accent);
-    }
-
-    .metric-value.cyan {
-      color: var(--cyan);
-    }
+    .metric-value.accent { color: var(--accent); }
+    .metric-value.cyan { color: var(--cyan); }
 
     .metric-label {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-light-muted);
       line-height: 1.35;
     }
 
-    .hero-panel-note {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-dark);
-      font-size: 0.86rem;
-      color: var(--text-light);
+    /* Interactive pages showcase strip */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: -42px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .showcase-card {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 26px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: var(--shadow-lg);
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    /* Sections */
-    .section {
-      padding: 84px 0;
+    .showcase-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
     }
 
-    .section-alt {
-      background: var(--surface-alt);
+    .showcase-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
     }
 
-    .section-dark {
-      background: var(--bg);
-      color: #fff;
-    }
-
-    .section-header {
-      max-width: 720px;
-      margin-bottom: 48px;
-    }
-
-    .section-eyebrow {
-      display: inline-block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--primary);
-      margin-bottom: 10px;
-    }
-
-    .section-dark .section-eyebrow {
-      color: var(--cyan);
-    }
-
-    .section-header h2 {
-      font-size: clamp(1.75rem, 3vw, 2.4rem);
-      line-height: 1.2;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      margin-bottom: 12px;
-    }
-
-    .section-header p {
-      color: var(--text-muted);
-      font-size: 1.02rem;
-    }
-
-    .section-dark .section-header p {
+    .showcase-card p {
+      font-size: 0.88rem;
       color: var(--text-light-muted);
     }
 
-    /* Directions cards */
+    /* Directions cards with technical illustrations */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
     }
 
     .service-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 30px;
+      overflow: hidden;
       box-shadow: var(--shadow);
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       display: flex;
       flex-direction: column;
-      gap: 16px;
     }
 
     .service-card:hover {
       transform: translateY(-4px);
       border-color: var(--primary);
-      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.14);
     }
 
-    .service-head {
+    .service-visual {
+      height: 144px;
+      position: relative;
+      overflow: hidden;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
+      align-items: center;
+      justify-content: center;
     }
 
-    .service-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: #e0f2fe;
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
+    .vis-car { background: linear-gradient(135deg, #0c4a6e, #0284c7); }
+    .vis-truck { background: linear-gradient(135deg, #1e293b, #0369a1); }
+    .vis-water { background: linear-gradient(135deg, #064e3b, #0d9488); }
+    .vis-laundry { background: linear-gradient(135deg, #1e3a8a, #38bdf8); }
+    .vis-auto { background: linear-gradient(135deg, #312e81, #4f46e5); }
+    .vis-service { background: linear-gradient(135deg, #422006, #ca8a04); }
 
-    .service-icon.yellow {
-      background: #fef9c3;
-      color: #a16207;
-    }
-
-    .service-icon.green {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .service-icon.indigo {
-      background: #e0e7ff;
-      color: #4338ca;
+    .service-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
     }
 
     .service-tag {
-      font-size: 0.76rem;
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--surface-alt);
-      color: var(--text-muted);
+      color: var(--primary-dark);
     }
 
     .service-card h3 {
-      font-size: 1.3rem;
+      font-size: 1.18rem;
       font-weight: 700;
       line-height: 1.3;
     }
 
     .service-card p {
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.92rem;
     }
 
     .service-list {
       list-style: none;
       display: grid;
-      gap: 8px;
-      margin-top: 4px;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 6px;
     }
 
     .service-list li {
       position: relative;
-      padding-left: 22px;
-      font-size: 0.92rem;
+      padding-left: 18px;
+      font-size: 0.88rem;
       color: var(--text);
     }
 
@@ -480,9 +254,9 @@
       content: "";
       position: absolute;
       left: 0;
-      top: 9px;
-      width: 8px;
-      height: 8px;
+      top: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--primary);
     }
@@ -491,24 +265,20 @@
     .configurator {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 32px;
+      gap: 30px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 36px;
+      padding: 34px;
       box-shadow: var(--shadow);
     }
 
-    .config-group {
-      margin-bottom: 22px;
-    }
-
+    .config-group { margin-bottom: 20px; }
     .config-label {
       display: block;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-bottom: 10px;
-      color: var(--text);
     }
 
     .pill-group {
@@ -518,13 +288,13 @@
     }
 
     .pill-btn {
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       text-align: left;
       transition: all 0.15s ease;
@@ -540,17 +310,16 @@
     .range-wrap {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .range-wrap input[type="range"] {
       flex: 1;
       accent-color: var(--primary);
-      cursor: pointer;
     }
 
     .range-val {
-      min-width: 78px;
+      min-width: 82px;
       text-align: center;
       font-weight: 800;
       background: var(--surface-alt);
@@ -560,10 +329,7 @@
       color: var(--primary-dark);
     }
 
-    .check-list {
-      display: grid;
-      gap: 10px;
-    }
+    .check-list { display: grid; gap: 9px; }
 
     .check-item {
       display: flex;
@@ -573,7 +339,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 500;
     }
 
@@ -587,37 +353,26 @@
       background: linear-gradient(160deg, #0f172a, #172554);
       color: #fff;
       border-radius: 16px;
-      padding: 28px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
-    }
-
-    .config-result h3 {
-      font-size: 1.25rem;
-      margin-bottom: 6px;
-    }
-
-    .config-result-sub {
-      font-size: 0.9rem;
-      color: var(--text-light-muted);
-      margin-bottom: 18px;
+      gap: 18px;
     }
 
     .spec-list {
       list-style: none;
       display: grid;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 9px;
+      margin: 14px 0;
     }
 
     .spec-list li {
-      padding: 10px 14px;
+      padding: 10px 13px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-light);
     }
 
@@ -625,250 +380,162 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-radius: 12px;
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .spec-highlight span {
-      font-size: 0.86rem;
-      color: #d1fae5;
-    }
-
-    .spec-highlight strong {
-      font-size: 1.1rem;
-      color: #34d399;
-    }
+    .spec-highlight span { font-size: 0.85rem; color: #d1fae5; }
+    .spec-highlight strong { font-size: 1.08rem; color: #34d399; }
 
     /* Process */
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
+      gap: 18px;
     }
 
     .step-card {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-dark);
       border-radius: var(--radius);
-      padding: 26px;
+      padding: 24px;
     }
 
     .step-num {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--accent);
       letter-spacing: 0.08em;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .step-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-      color: #fff;
-    }
+    .step-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .step-card p { font-size: 0.89rem; color: var(--text-light-muted); }
 
-    .step-card p {
-      font-size: 0.9rem;
-      color: var(--text-light-muted);
-    }
-
-    /* Advantages */
-    .adv-grid {
+    /* Reviews */
+    .reviews-layout {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .adv-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 26px;
-    }
-
-    .adv-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-    }
-
-    .adv-card p {
-      font-size: 0.93rem;
-      color: var(--text-muted);
-    }
-
-    /* Contact */
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 36px;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
       align-items: start;
     }
 
-    .contact-info {
+    .reviews-list {
       display: grid;
       gap: 16px;
     }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .review-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .review-author strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .review-author span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .review-meta {
+      text-align: right;
+    }
+
+    .review-stars {
+      color: #eab308;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+    }
+
+    .review-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .review-card p {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    /* Auth gate box */
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 0.86rem;
+    }
+
+    /* Contacts */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .contact-info { display: grid; gap: 14px; }
 
     .contact-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 16px 20px;
     }
 
     .contact-item span {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
 
-    .contact-item strong {
-      font-size: 1.05rem;
-      color: var(--text);
-    }
+    .contact-item strong { font-size: 1.02rem; }
 
-    .contact-form {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 16px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #f8fafc;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #fff;
-    }
-
-    .form-status {
-      display: none;
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-
-    .form-status.show {
-      display: block;
-    }
-
-    /* Footer */
-    .footer {
-      background: #070b14;
-      color: var(--text-light-muted);
-      padding: 36px 0;
-      border-top: 1px solid var(--border-dark);
-      font-size: 0.9rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    /* Responsive */
-    @media (max-width: 960px) {
-      .hero-grid,
-      .cards-grid,
-      .configurator,
-      .contact-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .steps-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .adv-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+    @media (max-width: 1040px) {
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+      .hero-grid, .showcase-grid, .configurator, .reviews-layout, .contact-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 720px) {
-      .nav,
-      .header-cta {
-        display: none;
-      }
-
-      .menu-toggle {
-        display: inline-flex;
-      }
-
-      .nav.open {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 76px;
-        left: 0;
-        right: 0;
-        background: #0b1120;
-        padding: 20px 24px 28px;
-        border-bottom: 1px solid var(--border-dark);
-        align-items: flex-start;
-        gap: 16px;
-      }
-
-      .steps-grid,
-      .adv-grid,
-      .form-row,
-      .pill-group,
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .hero {
-        padding: 60px 0 68px;
-      }
-
-      .section {
-        padding: 60px 0;
-      }
-
-      .configurator {
-        padding: 22px;
-      }
+      .cards-grid, .steps-grid, .pill-group, .metrics-grid { grid-template-columns: 1fr; }
+      .showcase-grid { margin-top: 20px; }
+      .configurator { padding: 20px; }
     }
   </style>
 </head>
@@ -876,7 +543,7 @@
   <!-- Header -->
   <header class="header">
     <div class="container header-inner">
-      <a href="#top" class="logo">
+      <a href="index.html" class="logo">
         <div class="logo-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
@@ -891,196 +558,275 @@
       </a>
 
       <nav class="nav" id="mainNav">
-        <a href="#directions">Направления</a>
-        <a href="#configurator">Подбор решения</a>
-        <a href="#process">Этапы работы</a>
-        <a href="#advantages">Преимущества</a>
+        <a href="#directions" class="active">Направления</a>
+        <a href="#configurator">Подбор</a>
+        <a href="map.html">Карта поставок</a>
+        <a href="3d-tour.html">3D-объект</a>
+        <a href="#reviews">Отзывы</a>
         <a href="#contacts">Контакты</a>
+        <a href="admin.html">Админ</a>
       </nav>
 
-      <a href="#contacts" class="btn btn-accent header-cta">Запросить расчёт</a>
-
-      <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline-light btn-sm" id="headerAuthBtn">Войти</button>
+        <a href="#contacts" class="btn btn-accent btn-sm hide-mobile">Заявка</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero" id="top">
+    <svg class="hero-bg-art" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#38bdf8" stroke-width="0.6" stroke-opacity="0.35"/>
+        </pattern>
+      </defs>
+      <rect width="1440" height="700" fill="url(#grid)"/>
+      <path d="M0 540 Q 260 460 540 520 T 1120 490 T 1440 530" fill="none" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.55"/>
+      <path d="M0 580 Q 320 510 640 570 T 1240 540 T 1440 575" fill="none" stroke="#facc15" stroke-width="2" stroke-opacity="0.45"/>
+      <circle cx="1180" cy="180" r="140" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="8 8"/>
+      <circle cx="1180" cy="180" r="92" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+    </svg>
+
     <div class="container hero-grid">
       <div>
         <div class="badge">
           <span class="badge-dot"></span>
-          Проектирование • Поставка • Монтаж • Сервис
+          Инженерные решения под ключ
         </div>
         <h1>
-          Технологическое оборудование для <span>автомоек, очистки стоков</span> и автоматизации
+          Технологическое оборудование для <span>автомоек, очистки стоков</span> и прачечных
         </h1>
         <p>
-          Компания <strong>«Комплексные сети»</strong> оснащает легковые и грузовые моечные комплексы аппаратами высокого давления (Kärcher и профессиональные аналоги), внедряет системы очистки сточных вод и промышленную автоматику под ключ.
+          <strong>ООО «Комплексные сети»</strong> проектирует и оснащает легковые и грузовые автомойки аппаратами высокого давления (Kärcher и аналоги), промышленные прачечные сооружения, системы очистки сточных вод и шкафы автоматизации.
         </p>
         <div class="hero-actions">
           <a href="#configurator" class="btn btn-accent">Подобрать конфигурацию</a>
-          <a href="#directions" class="btn btn-outline-light">Смотреть направления</a>
+          <a href="3d-tour.html" class="btn btn-outline-light">Открыть 3D-объект</a>
+          <a href="map.html" class="btn btn-outline-light">Карта поставок 3D</a>
         </div>
         <div class="hero-tags">
-          <span class="hero-tag">АВД Kärcher HD / HDS и аналоги</span>
+          <span class="hero-tag">АВД Kärcher HD / HDS</span>
           <span class="hero-tag">Грузовые и легковые мойки</span>
-          <span class="hero-tag">Оборотное водоснабжение</span>
-          <span class="hero-tag">АСУ ТП и шкафы управления</span>
+          <span class="hero-tag">Очистка сточных вод</span>
+          <span class="hero-tag">Прачечные сооружения</span>
+          <span class="hero-tag">АСУ ТП и автоматизация</span>
         </div>
       </div>
 
       <div class="hero-panel">
-        <div class="hero-panel-title">Инженерные показатели решений</div>
+        <div class="hero-panel-title">Ключевые параметры комплексов</div>
         <div class="metrics-grid">
           <div class="metric-card">
             <div class="metric-value accent">150–500 бар</div>
-            <div class="metric-label">Рабочее давление стационарных и мобильных АВД</div>
+            <div class="metric-label">Давление профессиональных и грузовых АВД</div>
           </div>
           <div class="metric-card">
             <div class="metric-value cyan">до 85%</div>
-            <div class="metric-label">Экономия чистой воды с системой оборотного водоснабжения</div>
+            <div class="metric-label">Возврат очищенной воды в оборотный цикл</div>
           </div>
           <div class="metric-card">
             <div class="metric-value">24/7</div>
-            <div class="metric-label">Автоматический контроль насосов, уровней и давления</div>
+            <div class="metric-label">Автоматика насосов, уровней, химии и защит</div>
           </div>
           <div class="metric-card">
             <div class="metric-value">Под ключ</div>
-            <div class="metric-label">От обследования объекта до пусконаладки и сервиса</div>
+            <div class="metric-label">Проект, поставка, монтаж, ПНР и сервис</div>
           </div>
-        </div>
-        <div class="hero-panel-note">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Подбираем оборудование под нормативы сброса и реальную нагрузку вашего объекта.</span>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Interactive Pages Strip -->
+  <div class="container">
+    <div class="showcase-grid">
+      <a href="map.html" class="showcase-card">
+        <div>
+          <span class="badge" style="margin-bottom:8px;">3D-глобус из космоса</span>
+          <h3>Карта выполненных работ и поставок</h3>
+          <p>Жёлтые точки — наши реализованные объекты. Зелёные точки — страны-поставщики оборудования.</p>
+        </div>
+        <span class="btn btn-accent btn-sm">Открыть →</span>
+      </a>
+
+      <a href="3d-tour.html" class="showcase-card">
+        <div>
+          <span class="badge" style="margin-bottom:8px;">Интерактивная 3D-сцена</span>
+          <h3>3D-прогулка по моечному комплексу</h3>
+          <p>Посмотрите в реальном времени, как грязная вода проходит очистку и возвращается чистой в АВД.</p>
+        </div>
+        <span class="btn btn-primary btn-sm">Смотреть 3D →</span>
+      </a>
+    </div>
+  </div>
+
   <!-- Directions -->
-  <section class="section" id="directions">
+  <section class="section section-water-bg" id="directions">
     <div class="container">
       <div class="section-header">
         <span class="section-eyebrow">Основные направления</span>
-        <h2>Комплексное оснащение моечных и инженерных систем</h2>
-        <p>Объединяем моечное оборудование высокого давления, очистные сооружения и автоматизацию в единую надёжную технологическую сеть.</p>
+        <h2>Оборудование, водоочистка, прачечные и автоматика</h2>
+        <p>Соединяем гидравлику, моечную технику, очистные сооружения и автоматизированные системы управления в единый технологический комплекс.</p>
       </div>
 
       <div class="cards-grid">
-        <!-- Card 1 -->
+        <!-- 1. Car Wash -->
         <article class="service-card">
-          <div class="service-head">
-            <div class="service-icon yellow">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14l4 4v4a2 2 0 0 1-2 2h-2"></path>
-                <circle cx="7.5" cy="17.5" r="2.5"></circle>
-                <circle cx="17.5" cy="17.5" r="2.5"></circle>
-              </svg>
-            </div>
+          <div class="service-visual vis-car">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <path d="M35 82 H205" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+              <path d="M52 78 L68 50 H148 L170 68 L188 72 V82 H52 Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="84" cy="82" r="11" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+              <circle cx="158" cy="82" r="11" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+              <path d="M22 30 L56 48 M28 22 L62 42 M18 40 L52 54" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="service-body">
             <span class="service-tag">Легковой транспорт</span>
+            <h3>Мойки высокого давления для легковых авто</h3>
+            <p>Аппараты Kärcher (HD/HDS) и промышленные аналоги для автомоечных постов, СТО и моек самообслуживания.</p>
+            <ul class="service-list">
+              <li>Стационарные насосные станции на 1–12 постов</li>
+              <li>Поворотные пантографы и дозаторы автохимии</li>
+              <li>Системы умягчения и обратного осмоса</li>
+            </ul>
           </div>
-          <h3>Мойки высокого давления для легковых авто</h3>
-          <p>Профессиональные аппараты высокого давления Kärcher и проверенные аналоги для классических автомоечных комплексов, СТО и моек самообслуживания.</p>
-          <ul class="service-list">
-            <li>Аппараты без нагрева (HD) и с нагревом воды (HDS)</li>
-            <li>Стационарные насосные станции на 1–12 постов</li>
-            <li>Пантографы, пеногенераторы, дозаторы автохимии</li>
-            <li>Системы умягчения воды и обратного осмоса</li>
-          </ul>
         </article>
 
-        <!-- Card 2 -->
+        <!-- 2. Truck Wash -->
         <article class="service-card">
-          <div class="service-head">
-            <div class="service-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="1" y="3" width="15" height="13" rx="2"></rect>
-                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                <circle cx="18.5" cy="18.5" r="2.5"></circle>
-              </svg>
-            </div>
+          <div class="service-visual vis-truck">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="30" y="34" width="118" height="46" rx="5" fill="rgba(255,255,255,0.15)" stroke="#ffffff" stroke-width="2.5"/>
+              <path d="M148 48 H182 L198 62 V80 H148 Z" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="2.5"/>
+              <circle cx="62" cy="82" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="122" cy="82" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="176" cy="82" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+              <path d="M40 98 Q120 88 200 98" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="service-body">
             <span class="service-tag">Грузовой транспорт</span>
+            <h3>Грузовые мойки и спецтехника</h3>
+            <p>Высокопроизводительные комплексы для фур, автобусов, строительной и карьерной техники.</p>
+            <ul class="service-list">
+              <li>Усиленные АВД 200–500 бар с подогревом</li>
+              <li>Арочные системы и мойка днища / шасси</li>
+              <li>Магистрали высокого давления из нержавейки</li>
+            </ul>
           </div>
-          <h3>Грузовые мойки и спецтехника</h3>
-          <p>Высокопроизводительные комплексы для фур, автобусов, строительной и карьерной техники с усиленной подачей воды и защитой от тяжёлых загрязнений.</p>
-          <ul class="service-list">
-            <li>Промышленные АВД повышенной производительности</li>
-            <li>Арочные системы и мойка днища / шасси</li>
-            <li>Решения для транспортных парков и логистических центров</li>
-            <li>Подогрев воды и магистрали высокого давления из нержавейки</li>
-          </ul>
         </article>
 
-        <!-- Card 3 -->
+        <!-- 3. Wastewater -->
         <article class="service-card">
-          <div class="service-head">
-            <div class="service-icon green">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                <path d="M8 14a4 4 0 0 0 8 0"></path>
-              </svg>
-            </div>
-            <span class="service-tag">Экология и водоочистка</span>
+          <div class="service-visual vis-water">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="28" y="34" width="52" height="58" rx="8" fill="rgba(180,83,9,0.45)" stroke="#fbbf24" stroke-width="2"/>
+              <rect x="94" y="34" width="52" height="58" rx="8" fill="rgba(14,165,233,0.3)" stroke="#7dd3fc" stroke-width="2"/>
+              <rect x="160" y="34" width="52" height="58" rx="8" fill="rgba(16,185,129,0.35)" stroke="#34d399" stroke-width="2"/>
+              <path d="M80 62 H94 M146 62 H160" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M36 70 Q54 64 72 70 M102 64 Q120 58 138 64 M168 58 Q186 52 204 58" stroke="#ffffff" stroke-width="2" stroke-opacity="0.8"/>
+            </svg>
           </div>
-          <h3>Системы очистки сточных вод от автомоек</h3>
-          <p>Локальные очистные сооружения и установки оборотного водоснабжения для повторного использования воды и соответствия требованиям сброса в канализацию.</p>
-          <ul class="service-list">
-            <li>Пескоуловители, грязеотстойники и нефтеуловители</li>
-            <li>Физико-химическая очистка, флотация и сорбция</li>
-            <li>Установки оборотного водоснабжения (возврат до 85% воды)</li>
-            <li>Удаление взвешенных веществ, нефтепродуктов и ПАВ</li>
-          </ul>
+          <div class="service-body">
+            <span class="service-tag">Экология и ЛОС</span>
+            <h3>Системы очистки сточных вод</h3>
+            <p>Локальные очистные сооружения и установки оборотного водоснабжения для автомоек и предприятий.</p>
+            <ul class="service-list">
+              <li>Пескоуловители, нефтеуловители, флотация</li>
+              <li>Возврат до 85% очищенной воды в цикл</li>
+              <li>Соблюдение нормативов сброса (ПДК)</li>
+            </ul>
+          </div>
         </article>
 
-        <!-- Card 4 -->
+        <!-- 4. Laundry facilities -->
         <article class="service-card">
-          <div class="service-head">
-            <div class="service-icon indigo">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                <rect x="9" y="9" width="6" height="6"></rect>
-                <line x1="9" y1="1" x2="9" y2="4"></line>
-                <line x1="15" y1="1" x2="15" y2="4"></line>
-                <line x1="9" y1="20" x2="9" y2="23"></line>
-                <line x1="15" y1="20" x2="15" y2="23"></line>
-                <line x1="20" y1="9" x2="23" y2="9"></line>
-                <line x1="20" y1="14" x2="23" y2="14"></line>
-                <line x1="1" y1="9" x2="4" y2="9"></line>
-                <line x1="1" y1="14" x2="4" y2="14"></line>
-              </svg>
-            </div>
-            <span class="service-tag">Автоматизация</span>
+          <div class="service-visual vis-laundry">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="44" y="24" width="66" height="76" rx="10" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="77" cy="68" r="20" fill="rgba(56,189,248,0.3)" stroke="#7dd3fc" stroke-width="2.5"/>
+              <path d="M62 72 Q77 62 92 72" stroke="#ffffff" stroke-width="2.2"/>
+              <rect x="130" y="24" width="66" height="76" rx="10" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="163" cy="68" r="20" fill="rgba(56,189,248,0.3)" stroke="#facc15" stroke-width="2.5"/>
+              <path d="M148 66 Q163 76 178 66" stroke="#ffffff" stroke-width="2.2"/>
+            </svg>
           </div>
-          <h3>Промышленная автоматизация и диспетчеризация</h3>
-          <p>Сборка шкафов управления и внедрение систем автоматизации для стабильной, безопасной и экономичной работы всего технологического оборудования.</p>
-          <ul class="service-list">
-            <li>Шкафы управления на базе ПЛК и частотных преобразователей</li>
-            <li>Автоматическое управление насосами, клапанами и дозаторами</li>
-            <li>Защита от сухого хода, перегрузок и протечек</li>
-            <li>Учёт расхода воды, электроэнергии и удалённый мониторинг</li>
-          </ul>
+          <div class="service-body">
+            <span class="service-tag">Прачечные комплексы</span>
+            <h3>Прачечные сооружения и водоподготовка</h3>
+            <p>Технологическое оснащение промышленных прачечных: подача подготовленной воды, рекуперация тепла и очистка стоков.</p>
+            <ul class="service-list">
+              <li>Умягчение и обезжелезивание воды для стирки</li>
+              <li>Фильтрация ворса, нейтрализация ПАВ и стоков</li>
+              <li>Теплообменники и автоматическое дозирование</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5. Automation -->
+        <article class="service-card">
+          <div class="service-visual vis-auto">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="65" y="20" width="110" height="80" rx="10" fill="rgba(15,23,42,0.55)" stroke="#818cf8" stroke-width="2.5"/>
+              <rect x="82" y="34" width="76" height="24" rx="4" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.8"/>
+              <circle cx="92" cy="76" r="6" fill="#10b981"/>
+              <circle cx="114" cy="76" r="6" fill="#facc15"/>
+              <circle cx="136" cy="76" r="6" fill="#38bdf8"/>
+              <path d="M30 60 H65 M175 60 H210" stroke="#a5b4fc" stroke-width="2.5" stroke-dasharray="4 4"/>
+            </svg>
+          </div>
+          <div class="service-body">
+            <span class="service-tag">АСУ ТП и шкафы</span>
+            <h3>Промышленная автоматизация</h3>
+            <p>Проектирование и сборка шкафов управления насосными группами, очистными узлами и инженерными сетями.</p>
+            <ul class="service-list">
+              <li>ПЛК, частотные преобразователи, датчики уровня</li>
+              <li>Защита от сухого хода, протечек и перегрузок</li>
+              <li>Удалённый мониторинг и учёт энергоресурсов</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6. Service -->
+        <article class="service-card">
+          <div class="service-visual vis-service">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <circle cx="120" cy="60" r="34" fill="rgba(250,204,21,0.18)" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 6"/>
+              <path d="M104 60 L115 71 L138 48" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="service-body">
+            <span class="service-tag">Сопровождение</span>
+            <h3>Монтаж, пусконаладка и сервис</h3>
+            <p>Берём объект на полное техническое сопровождение с регламентным обслуживанием и складом запчастей.</p>
+            <ul class="service-list">
+              <li>Обвязка трубопроводами и гидравлические испытания</li>
+              <li>Обучение операторов и регламентное ТО</li>
+              <li>Ремонт помп, клапанов, шкафов и ЛОС</li>
+            </ul>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- Interactive Configurator -->
-  <section class="section section-alt" id="configurator">
+  <!-- Configurator -->
+  <section class="section" id="configurator">
     <div class="container">
       <div class="section-header">
         <span class="section-eyebrow">Интерактивный подбор</span>
         <h2>Соберите предварительную конфигурацию объекта</h2>
-        <p>Выберите параметры вашей мойки или производственной площадки — система сформирует рекомендуемый состав оборудования для расчёта.</p>
+        <p>Выберите тип объекта, количество постов/линий и опции — перенесите готовый состав оборудования в форму заявки в один клик.</p>
       </div>
 
       <div class="configurator">
@@ -1091,20 +837,20 @@
               <button type="button" class="pill-btn active" data-type="car">Легковая автомойка</button>
               <button type="button" class="pill-btn" data-type="truck">Грузовая мойка</button>
               <button type="button" class="pill-btn" data-type="self">Мойка самообслуживания</button>
-              <button type="button" class="pill-btn" data-type="fleet">Автопарк / СТО</button>
+              <button type="button" class="pill-btn" data-type="laundry">Прачечный комплекс</button>
             </div>
           </div>
 
           <div class="config-group">
-            <span class="config-label">2. Количество моечных постов</span>
+            <span class="config-label" id="postsLabelTitle">2. Количество постов / линий</span>
             <div class="range-wrap">
               <input type="range" id="postsRange" min="1" max="12" value="3" />
               <div class="range-val" id="postsValue">3 поста</div>
             </div>
           </div>
 
-          <div class="config-group" style="margin-bottom: 0;">
-            <span class="config-label">3. Дополнительные системы</span>
+          <div class="config-group" style="margin-bottom:0;">
+            <span class="config-label">3. Дополнительные узлы</span>
             <div class="check-list">
               <label class="check-item">
                 <input type="checkbox" id="optRecycle" checked />
@@ -1116,7 +862,7 @@
               </label>
               <label class="check-item">
                 <input type="checkbox" id="optHeat" />
-                <span>Подогрев воды (АВД с нагревом / теплообменник)</span>
+                <span>Подогрев воды / рекуперация тепла</span>
               </label>
             </div>
           </div>
@@ -1125,7 +871,7 @@
         <div class="config-result">
           <div>
             <h3 id="resultTitle">Комплекс для легковой автомойки (3 поста)</h3>
-            <p class="config-result-sub">Предварительный состав технологического оборудования:</p>
+            <p style="font-size:0.88rem;color:var(--text-light-muted);">Предварительный состав оборудования:</p>
             <ul class="spec-list" id="specList"></ul>
           </div>
 
@@ -1134,7 +880,7 @@
               <span>Расчётная экономия свежей воды</span>
               <strong id="waterSaving">до 80%</strong>
             </div>
-            <button type="button" class="btn btn-accent" id="applyConfigBtn" style="width: 100%;">
+            <button type="button" class="btn btn-accent" id="applyConfigBtn" style="width:100%;">
               Перенести конфигурацию в заявку
             </button>
           </div>
@@ -1147,68 +893,81 @@
   <section class="section section-dark" id="process">
     <div class="container">
       <div class="section-header">
-        <span class="section-eyebrow">Как мы работаем</span>
-        <h2>Полный цикл реализации проекта</h2>
-        <p>Берём на себя техническую часть — от расчёта гидравлики и водоочистки до запуска автоматики и обучения персонала.</p>
+        <span class="section-eyebrow">Этапы работы</span>
+        <h2>От технического аудита до запуска под ключ</h2>
       </div>
-
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">ЭТАП 01</div>
           <h3>Аудит и ТЗ</h3>
-          <p>Изучаем пропускную способность, доступные мощности по воде и электричеству, требования к стокам.</p>
+          <p>Оцениваем потоки воды, электромощности, планировку и экологические требования к стокам.</p>
         </div>
         <div class="step-card">
           <div class="step-num">ЭТАП 02</div>
-          <h3>Подбор и проект</h3>
-          <p>Подбираем аппараты высокого давления, очистные сооружения и схему автоматизации с прозрачной сметой.</p>
+          <h3>Проект и смета</h3>
+          <p>Подбираем аппараты высокого давления, водоочистку и схему автоматизации с точной спецификацией.</p>
         </div>
         <div class="step-card">
           <div class="step-num">ЭТАП 03</div>
           <h3>Поставка и монтаж</h3>
-          <p>Поставляем оборудование, монтируем магистрали высокого давления, узлы водоочистки и шкафы управления.</p>
+          <p>Доставляем оборудование, монтируем магистрали, очистные блоки и шкафы управления.</p>
         </div>
         <div class="step-card">
           <div class="step-num">ЭТАП 04</div>
-          <h3>Пусконаладка и сервис</h3>
-          <p>Настраиваем режимы работы, проводим испытания, обучаем сотрудников и обеспечиваем сервисное сопровождение.</p>
+          <h3>ПНР и сервис</h3>
+          <p>Проводим испытания, настраиваем автоматику, обучаем персонал и ведём сервисное обслуживание.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Advantages -->
-  <section class="section" id="advantages">
+  <!-- Reviews -->
+  <section class="section section-alt" id="reviews">
     <div class="container">
       <div class="section-header">
-        <span class="section-eyebrow">Почему «Комплексные сети»</span>
-        <h2>Надёжность в ежедневной промышленной нагрузке</h2>
+        <span class="section-eyebrow">Обратная связь</span>
+        <h2>Отзывы клиентов</h2>
+        <p>Чтобы оставить отзыв, войдите в личный кабинет или зарегистрируйтесь — дата и время публикации фиксируются автоматически.</p>
       </div>
 
-      <div class="adv-grid">
-        <div class="adv-card">
-          <h3>Проверенные бренды и аналоги</h3>
-          <p>Работаем с оборудованием Kärcher и надёжными промышленными аналогами с доступными комплектующими и ремкомплектами.</p>
+      <div class="reviews-layout">
+        <div class="reviews-list" id="reviewsList">
+          <p style="color:var(--text-muted);">Загрузка отзывов...</p>
         </div>
-        <div class="adv-card">
-          <h3>Соответствие экологическим нормам</h3>
-          <p>Проектируем очистные системы так, чтобы очищенная вода безопасно возвращалась в оборот и проходила контроль сбросов.</p>
-        </div>
-        <div class="adv-card">
-          <h3>Собственная автоматизация</h3>
-          <p>Объединяем насосы, очистку и дозирование в единую автоматизированную систему с защитой от аварийных ситуаций.</p>
+
+        <div class="auth-box">
+          <h3>Оставить отзыв</h3>
+          <div id="reviewUserInfo"></div>
+          <form id="reviewForm" style="display:grid;gap:12px;">
+            <div class="field">
+              <label for="reviewRating">Оценка</label>
+              <select id="reviewRating">
+                <option value="5">★★★★★ — Отлично (5/5)</option>
+                <option value="4">★★★★☆ — Хорошо (4/5)</option>
+                <option value="3">★★★☆☆ — Удовлетворительно (3/5)</option>
+                <option value="2">★★☆☆☆ — Есть замечания (2/5)</option>
+                <option value="1">★☆☆☆☆ — Плохо (1/5)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reviewText">Ваш отзыв *</label>
+              <textarea id="reviewText" rows="4" placeholder="Расскажите о выполненном проекте, качестве оборудования и сервиса..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="reviewSubmitBtn">Опубликовать отзыв</button>
+            <div class="alert" id="reviewAlert"></div>
+          </form>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Contacts -->
-  <section class="section section-alt" id="contacts">
+  <!-- Contacts & Request Form -->
+  <section class="section" id="contacts">
     <div class="container">
       <div class="section-header">
         <span class="section-eyebrow">Контакты и заявка</span>
-        <h2>Обсудим ваш проект</h2>
-        <p>Оставьте заявку — подготовим технико-коммерческое предложение под параметры вашего объекта.</p>
+        <h2>Отправить заявку на расчёт</h2>
+        <p>Заявки автоматически передаются в Google Таблицу с фиксацией текущей даты и времени. Для отправки требуется вход или быстрая регистрация абонента.</p>
       </div>
 
       <div class="contact-grid">
@@ -1218,11 +977,11 @@
             <strong>ООО «Комплексные сети»</strong>
           </div>
           <div class="contact-item">
-            <span>Телефон (тестовые данные)</span>
+            <span>Телефон (внесём реальный)</span>
             <strong>+7 (000) 000-00-00</strong>
           </div>
           <div class="contact-item">
-            <span>Электронная почта (тестовые данные)</span>
+            <span>Электронная почта (внесём реальную)</span>
             <strong>info@kompleksnye-seti.ru</strong>
           </div>
           <div class="contact-item">
@@ -1231,29 +990,18 @@
           </div>
         </div>
 
-        <form class="contact-form" id="contactForm">
-          <div class="form-row">
+        <div class="auth-box">
+          <h3>Форма заявки</h3>
+          <div id="requestUserInfo"></div>
+          <form id="contactForm" style="display:grid;gap:14px;">
             <div class="field">
-              <label for="nameInput">Ваше имя *</label>
-              <input type="text" id="nameInput" placeholder="Иван Петров" required />
+              <label for="commentInput">Описание задачи / подобранная конфигурация *</label>
+              <textarea id="commentInput" rows="5" placeholder="Опишите ваш объект (автомойка, грузовой пост, очистные сооружения, прачечная)..." required></textarea>
             </div>
-            <div class="field">
-              <label for="phoneInput">Телефон или Email *</label>
-              <input type="text" id="phoneInput" placeholder="+7 (999) 123-45-67" required />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="commentInput">Описание задачи / конфигурация</label>
-            <textarea id="commentInput" rows="4" placeholder="Например: нужна грузовая мойка на 2 поста с оборотным водоснабжением и автоматикой..."></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary">Отправить заявку</button>
-
-          <div class="form-status" id="formStatus">
-            Спасибо! Демо-заявка принята. На боевом сайте здесь будет отправка данных на почту или в CRM.
-          </div>
-        </form>
+            <button type="submit" class="btn btn-accent" id="requestSubmitBtn">Отправить заявку</button>
+            <div class="alert" id="requestAlert"></div>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -1261,151 +1009,326 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
-      <div>© 2026 ООО «Комплексные сети». Все права защищены.</div>
-      <div>Технологическое оборудование • Автомойки • Очистка стоков • Автоматизация</div>
+      <div>© 2026 ООО «Комплексные сети». Технологическое оборудование, очистка стоков и автоматизация.</div>
+      <div class="footer-links">
+        <a href="map.html">Карта поставок</a>
+        <a href="3d-tour.html">3D-объект</a>
+        <a href="admin.html">Панель администратора</a>
+      </div>
     </div>
   </footer>
 
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button type="button" class="modal-close" id="closeAuthModal" aria-label="Закрыть">×</button>
+      <h3>Личный кабинет абонента</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">
+        Логин и пароль запоминаются — при следующем визите вы сможете сразу отправлять заявки и отзывы. Если забудете пароль, просто зарегистрируйтесь снова под новым логином.
+      </p>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-tab="login">Вход</button>
+        <button type="button" class="modal-tab" data-tab="register">Регистрация</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm" style="display:grid;gap:12px;">
+        <div class="field">
+          <label for="loginUsername">Логин *</label>
+          <input type="text" id="loginUsername" required placeholder="Ваш логин" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Пароль *</label>
+          <input type="password" id="loginPassword" required placeholder="Ваш пароль" />
+        </div>
+        <button type="submit" class="btn btn-primary">Войти</button>
+      </form>
+
+      <!-- Register form -->
+      <form id="registerForm" style="display:none;gap:12px;">
+        <div class="form-row">
+          <div class="field">
+            <label for="regLogin">1. Логин *</label>
+            <input type="text" id="regLogin" required placeholder="ivan_petrov" />
+          </div>
+          <div class="field">
+            <label for="regPassword">2. Пароль *</label>
+            <input type="password" id="regPassword" required placeholder="Придумайте пароль" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="regFio">3. Фамилия, Имя, Отчество *</label>
+          <input type="text" id="regFio" required placeholder="Иванов Иван Иванович" />
+        </div>
+        <div class="field">
+          <label for="regCompany">4. Компания *</label>
+          <input type="text" id="regCompany" required placeholder="ООО «АвтоТранс»" />
+        </div>
+        <div class="field">
+          <label for="regPhone">5. Номер телефона *</label>
+          <input type="tel" id="regPhone" required placeholder="+7 (999) 123-45-67" />
+        </div>
+        <button type="submit" class="btn btn-accent">Зарегистрироваться и войти</button>
+      </form>
+
+      <div class="alert" id="authAlert" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
   <script>
-    // Mobile menu
-    const menuToggle = document.getElementById('menuToggle');
-    const mainNav = document.getElementById('mainNav');
+    KSApp.initNavigation();
 
-    menuToggle.addEventListener('click', () => {
-      mainNav.classList.toggle('open');
-    });
+    // --- Auth Modal & State ---
+    const authModal = document.getElementById('authModal');
+    const headerAuthBtn = document.getElementById('headerAuthBtn');
+    const closeAuthModal = document.getElementById('closeAuthModal');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authAlert = document.getElementById('authAlert');
+    const modalTabs = document.querySelectorAll('.modal-tab');
 
-    mainNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => mainNav.classList.remove('open'));
-    });
+    function showAlert(el, type, msg) {
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+    }
 
-    // Interactive configurator
-    const state = {
-      type: 'car',
-      posts: 3,
-      recycle: true,
-      auto: true,
-      heat: false
-    };
+    function openAuthModal(tab = 'login') {
+      authAlert.className = 'alert';
+      switchTab(tab);
+      authModal.classList.add('open');
+    }
 
-    const typeMeta = {
-      car: {
-        title: 'Комплекс для легковой автомойки',
-        avd: 'Профессиональные АВД Kärcher HD (или аналог, 180–200 бар)',
-        flowPerPost: 0.9
-      },
-      truck: {
-        title: 'Комплекс для грузовой мойки',
-        avd: 'Усиленные промышленные АВД (200–250 бар, повышенный расход) + узел мойки шасси',
-        flowPerPost: 1.8
-      },
-      self: {
-        title: 'Мойка самообслуживания',
-        avd: 'Стационарная насосная рама высокого давления + терминалы управления постами',
-        flowPerPost: 0.8
-      },
-      fleet: {
-        title: 'Моечный пост для автопарка / СТО',
-        avd: 'Компактные стационарные или мобильные АВД Kärcher HD/HDS + магистраль до постов',
-        flowPerPost: 1.1
+    function switchTab(tab) {
+      modalTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      loginForm.style.display = tab === 'login' ? 'grid' : 'none';
+      registerForm.style.display = tab === 'register' ? 'grid' : 'none';
+    }
+
+    modalTabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    closeAuthModal.addEventListener('click', () => authModal.classList.remove('open'));
+    authModal.addEventListener('click', e => { if (e.target === authModal) authModal.classList.remove('open'); });
+
+    headerAuthBtn.addEventListener('click', () => {
+      const user = KSApp.getCurrentUser();
+      if (user) {
+        if (confirm(`Вы вошли как ${user.fio} (${user.login}). Выйти из аккаунта?`)) {
+          KSApp.logoutUser();
+        }
+      } else {
+        openAuthModal('login');
       }
+    });
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await KSApp.loginUser(
+          document.getElementById('loginUsername').value,
+          document.getElementById('loginPassword').value
+        );
+        authModal.classList.remove('open');
+        loginForm.reset();
+      } catch (err) {
+        showAlert(authAlert, 'error', err.message);
+      }
+    });
+
+    registerForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await KSApp.registerUser({
+          login: document.getElementById('regLogin').value,
+          password: document.getElementById('regPassword').value,
+          fio: document.getElementById('regFio').value,
+          company: document.getElementById('regCompany').value,
+          phone: document.getElementById('regPhone').value
+        });
+        authModal.classList.remove('open');
+        registerForm.reset();
+      } catch (err) {
+        showAlert(authAlert, 'error', err.message);
+      }
+    });
+
+    function renderAuthState() {
+      const user = KSApp.getCurrentUser();
+      const reviewInfo = document.getElementById('reviewUserInfo');
+      const requestInfo = document.getElementById('requestUserInfo');
+
+      if (user) {
+        headerAuthBtn.textContent = `${user.login} (Выйти)`;
+        const chipHtml = `
+          <div class="user-chip">
+            <div>
+              <strong>${KSApp.escapeHtml(user.fio)}</strong><br/>
+              <span style="color:var(--text-muted);">${KSApp.escapeHtml(user.company)} • ${KSApp.escapeHtml(user.phone)}</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="KSApp.logoutUser()">Выйти</button>
+          </div>
+        `;
+        reviewInfo.innerHTML = chipHtml;
+        requestInfo.innerHTML = chipHtml;
+      } else {
+        headerAuthBtn.textContent = 'Войти / Регистрация';
+        const promptHtml = `
+          <div class="user-chip" style="background:#fefce8;border-color:#fde047;">
+            <span>Для отправки войдите или зарегистрируйтесь (логин, пароль, ФИО, компания, телефон).</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Войти</button>
+          </div>
+        `;
+        reviewInfo.innerHTML = promptHtml;
+        requestInfo.innerHTML = promptHtml;
+      }
+    }
+
+    window.addEventListener('ks:auth-changed', renderAuthState);
+    renderAuthState();
+
+    // --- Interactive Configurator ---
+    const cfgState = { type: 'car', posts: 3, recycle: true, auto: true, heat: false };
+    const typeMeta = {
+      car: { title: 'Легковая автомойка', unit: 'пост', avd: 'Профессиональные АВД Kärcher HD (180–200 бар)', flow: 0.9 },
+      truck: { title: 'Грузовая мойка', unit: 'пост', avd: 'Промышленные АВД (200–350 бар) + мойка шасси', flow: 1.8 },
+      self: { title: 'Мойка самообслуживания', unit: 'пост', avd: 'Насосная рама высокого давления + терминалы постов', flow: 0.8 },
+      laundry: { title: 'Прачечный комплекс', unit: 'линия', avd: 'Станция водоподготовки, умягчения и подачи воды', flow: 1.4 }
     };
 
-    const typeButtons = document.querySelectorAll('#typeButtons .pill-btn');
-    const postsRange = document.getElementById('postsRange');
-    const postsValue = document.getElementById('postsValue');
-    const optRecycle = document.getElementById('optRecycle');
-    const optAuto = document.getElementById('optAuto');
-    const optHeat = document.getElementById('optHeat');
-    const resultTitle = document.getElementById('resultTitle');
-    const specList = document.getElementById('specList');
-    const waterSaving = document.getElementById('waterSaving');
-    const applyConfigBtn = document.getElementById('applyConfigBtn');
-    const commentInput = document.getElementById('commentInput');
-
-    function formatPosts(n) {
+    function formatUnits(n, unit) {
+      if (unit === 'линия') {
+        if (n === 1) return '1 линия';
+        if (n >= 2 && n <= 4) return n + ' линии';
+        return n + ' линий';
+      }
       if (n === 1) return '1 пост';
       if (n >= 2 && n <= 4) return n + ' поста';
       return n + ' постов';
     }
 
+    let currentConfigSummary = '';
+
     function renderConfig() {
-      const meta = typeMeta[state.type];
-      const postsLabel = formatPosts(state.posts);
-      postsValue.textContent = postsLabel;
-      resultTitle.textContent = `${meta.title} (${postsLabel})`;
+      const meta = typeMeta[cfgState.type];
+      const uLabel = formatUnits(cfgState.posts, meta.unit);
+      document.getElementById('postsValue').textContent = uLabel;
+      document.getElementById('resultTitle').textContent = `${meta.title} (${uLabel})`;
 
-      const capacity = Math.max(1, Math.ceil(state.posts * meta.flowPerPost));
-      const items = [
-        `${meta.avd} — расчёт на ${postsLabel}`
-      ];
-
-      if (state.heat) {
-        items.push('Узел подогрева воды (HDS / бойлерная группа для удаления масел и наледи)');
-      }
-
-      if (state.recycle) {
-        items.push(`Система очистки сточных вод и оборотного водоснабжения производительностью от ${capacity} м³/ч (песко- и нефтеуловитель + фильтрация)`);
-        waterSaving.textContent = state.type === 'truck' ? 'до 85%' : 'до 80%';
+      const cap = Math.max(1, Math.ceil(cfgState.posts * meta.flow));
+      const items = [`${meta.avd} — расчёт на ${uLabel}`];
+      if (cfgState.heat) items.push('Узел подогрева воды / рекуперация тепла');
+      if (cfgState.recycle) {
+        items.push(`Система очистки стоков и оборотного водоснабжения от ${cap} м³/ч`);
+        document.getElementById('waterSaving').textContent = cfgState.type === 'truck' ? 'до 85%' : 'до 80%';
       } else {
-        items.push('Базовый узел предварительной очистки стоков (пескоуловитель / отстойник)');
-        waterSaving.textContent = 'без оборота (0%)';
+        items.push('Предварительная механическая очистка стоков');
+        document.getElementById('waterSaving').textContent = 'без оборота (0%)';
       }
+      if (cfgState.auto) items.push('Шкаф автоматизации (ПЛК, частотники, учёт и защита)');
 
-      if (state.auto) {
-        items.push('Шкаф автоматизации (ПЛК, частотное регулирование насосов, защита от сухого хода, учёт расхода)');
-      }
-
-      specList.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('specList').innerHTML = items.map(i => `<li>${i}</li>`).join('');
+      currentConfigSummary = `${meta.title} (${uLabel}): ${items.join('; ')}`;
     }
 
-    typeButtons.forEach(btn => {
+    document.querySelectorAll('#typeButtons .pill-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        typeButtons.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#typeButtons .pill-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        state.type = btn.dataset.type;
+        cfgState.type = btn.dataset.type;
         renderConfig();
       });
     });
 
-    postsRange.addEventListener('input', e => {
-      state.posts = Number(e.target.value);
-      renderConfig();
-    });
+    document.getElementById('postsRange').addEventListener('input', e => { cfgState.posts = Number(e.target.value); renderConfig(); });
+    document.getElementById('optRecycle').addEventListener('change', e => { cfgState.recycle = e.target.checked; renderConfig(); });
+    document.getElementById('optAuto').addEventListener('change', e => { cfgState.auto = e.target.checked; renderConfig(); });
+    document.getElementById('optHeat').addEventListener('change', e => { cfgState.heat = e.target.checked; renderConfig(); });
 
-    optRecycle.addEventListener('change', e => {
-      state.recycle = e.target.checked;
-      renderConfig();
-    });
-
-    optAuto.addEventListener('change', e => {
-      state.auto = e.target.checked;
-      renderConfig();
-    });
-
-    optHeat.addEventListener('change', e => {
-      state.heat = e.target.checked;
-      renderConfig();
-    });
-
-    applyConfigBtn.addEventListener('click', () => {
-      const items = Array.from(specList.querySelectorAll('li')).map(li => '• ' + li.textContent).join('\n');
-      commentInput.value = `Запрос расчёта: ${resultTitle.textContent}\n${items}`;
+    document.getElementById('applyConfigBtn').addEventListener('click', () => {
+      const comment = document.getElementById('commentInput');
+      comment.value = `Запрос расчёта — ${currentConfigSummary}`;
       document.getElementById('contacts').scrollIntoView({ behavior: 'smooth' });
-      commentInput.focus();
+      comment.focus();
     });
-
     renderConfig();
 
-    // Demo form submission
-    const contactForm = document.getElementById('contactForm');
-    const formStatus = document.getElementById('formStatus');
+    // --- Reviews ---
+    async function loadReviews() {
+      const container = document.getElementById('reviewsList');
+      try {
+        const items = await KSApp.getReviews(false);
+        if (!items.length) {
+          container.innerHTML = '<p style="color:var(--text-muted);">Отзывов пока нет. Будьте первым!</p>';
+          return;
+        }
+        container.innerHTML = items.map(r => {
+          const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) + '☆'.repeat(5 - Math.max(1, Math.min(5, Number(r.rating) || 5)));
+          return `
+            <article class="review-card">
+              <div class="review-head">
+                <div class="review-author">
+                  <strong>${KSApp.escapeHtml(r.fio)}</strong>
+                  <span>${KSApp.escapeHtml(r.company)}</span>
+                </div>
+                <div class="review-meta">
+                  <div class="review-stars">${stars}</div>
+                  <div class="review-date">${KSApp.escapeHtml(r.createdAt)}</div>
+                </div>
+              </div>
+              <p>${KSApp.escapeHtml(r.text)}</p>
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error show">${KSApp.escapeHtml(err.message)}</div>`;
+      }
+    }
 
-    contactForm.addEventListener('submit', e => {
+    document.getElementById('reviewForm').addEventListener('submit', async e => {
       e.preventDefault();
-      formStatus.classList.add('show');
-      contactForm.reset();
+      const alertEl = document.getElementById('reviewAlert');
+      if (!KSApp.getCurrentUser()) {
+        openAuthModal('register');
+        return;
+      }
+      try {
+        await KSApp.addReview({
+          rating: document.getElementById('reviewRating').value,
+          text: document.getElementById('reviewText').value
+        });
+        document.getElementById('reviewText').value = '';
+        showAlert(alertEl, 'success', 'Спасибо! Ваш отзыв опубликован с текущей датой и временем.');
+        loadReviews();
+      } catch (err) {
+        showAlert(alertEl, 'error', err.message);
+      }
     });
+
+    // --- Request Form ---
+    document.getElementById('contactForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const alertEl = document.getElementById('requestAlert');
+      if (!KSApp.getCurrentUser()) {
+        openAuthModal('register');
+        return;
+      }
+      try {
+        const item = await KSApp.addRequest({
+          message: document.getElementById('commentInput').value,
+          configSummary: currentConfigSummary
+        });
+        document.getElementById('commentInput').value = '';
+        showAlert(
+          alertEl,
+          'success',
+          `Заявка принята (${item.createdAt})! ${KSApp.getGasUrl() ? 'Данные переданы в Google Таблицу.' : 'Сохранено в локальной базе (подключите Google Таблицу в админ-панели).'}`
+        );
+      } catch (err) {
+        showAlert(alertEl, 'error', err.message);
+      }
+    });
+
+    loadReviews();
   </script>
 </body>
 </html>
