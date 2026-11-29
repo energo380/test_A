@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Комплексные сети — Технологическое оборудование, автомойки и очистка стоков</title>
+  <meta name="description" content="ООО «Комплексные сети»: мойки высокого давления Kärcher и аналоги для легковых и грузовых автомобилей, системы очистки сточных вод, оборотное водоснабжение и промышленная автоматизация." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-dark: rgba(148, 163, 184, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #e2e8f0;
+      --text-light-muted: #94a3b8;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --cyan: #38bdf8;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --success: #10b981;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.25);
+      --container: 1200px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: var(--text);
+      background: var(--surface);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .logo-text strong {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .logo-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-light-muted);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--text-light);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .nav a {
+      transition: color 0.2s;
+    }
+
+    .nav a:hover {
+      color: var(--cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-dark);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.2), transparent 42%),
+        radial-gradient(circle at 15% 85%, rgba(250, 204, 21, 0.1), transparent 40%),
+        linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #13223b 100%);
+      color: #fff;
+      padding: 88px 0 96px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--cyan);
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--text-light);
+      opacity: 0.9;
+      max-width: 600px;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-tag {
+      font-size: 0.84rem;
+      color: var(--text-light-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-dark);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .hero-panel {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .metric-value.accent {
+      color: var(--accent);
+    }
+
+    .metric-value.cyan {
+      color: var(--cyan);
+    }
+
+    .metric-label {
+      font-size: 0.84rem;
+      color: var(--text-light-muted);
+      line-height: 1.35;
+    }
+
+    .hero-panel-note {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-dark);
+      font-size: 0.86rem;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 84px 0;
+    }
+
+    .section-alt {
+      background: var(--surface-alt);
+    }
+
+    .section-dark {
+      background: var(--bg);
+      color: #fff;
+    }
+
+    .section-header {
+      max-width: 720px;
+      margin-bottom: 48px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .section-dark .section-eyebrow {
+      color: var(--cyan);
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+    }
+
+    .section-dark .section-header p {
+      color: var(--text-light-muted);
+    }
+
+    /* Directions cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.12);
+    }
+
+    .service-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .service-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #e0f2fe;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .service-icon.yellow {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .service-icon.green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .service-icon.indigo {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .service-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .service-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .service-card p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .service-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .service-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .service-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Configurator */
+    .configurator {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .config-group {
+      margin-bottom: 22px;
+    }
+
+    .config-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: #e0f2fe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-val {
+      min-width: 78px;
+      text-align: center;
+      font-weight: 800;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--primary-dark);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .config-result {
+      background: linear-gradient(160deg, #0f172a, #172554);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .config-result h3 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .config-result-sub {
+      font-size: 0.9rem;
+      color: var(--text-light-muted);
+      margin-bottom: 18px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .spec-list li {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .spec-highlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .spec-highlight span {
+      font-size: 0.86rem;
+      color: #d1fae5;
+    }
+
+    .spec-highlight strong {
+      font-size: 1.1rem;
+      color: #34d399;
+    }
+
+    /* Process */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .step-num {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: var(--text-light-muted);
+    }
+
+    /* Advantages */
+    .adv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .adv-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+
+    .adv-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .adv-card p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    /* Contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .contact-info {
+      display: grid;
+      gap: 16px;
+    }
+
+    .contact-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .contact-item span {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-item strong {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .contact-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .form-status {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .form-status.show {
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      background: #070b14;
+      color: var(--text-light-muted);
+      padding: 36px 0;
+      border-top: 1px solid var(--border-dark);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .cards-grid,
+      .configurator,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .adv-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav,
+      .header-cta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        background: #0b1120;
+        padding: 20px 24px 28px;
+        border-bottom: 1px solid var(--border-dark);
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .steps-grid,
+      .adv-grid,
+      .form-row,
+      .pill-group,
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 60px 0 68px;
+      }
+
+      .section {
+        padding: 60px 0;
+      }
+
+      .configurator {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="logo">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            <path d="M9 14h6"></path>
+            <path d="M12 11v6"></path>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <strong>Комплексные сети</strong>
+          <span>Технологическое оборудование</span>
+        </div>
+      </a>
+
+      <nav class="nav" id="mainNav">
+        <a href="#directions">Направления</a>
+        <a href="#configurator">Подбор решения</a>
+        <a href="#process">Этапы работы</a>
+        <a href="#advantages">Преимущества</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <a href="#contacts" class="btn btn-accent header-cta">Запросить расчёт</a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Проектирование • Поставка • Монтаж • Сервис
+        </div>
+        <h1>
+          Технологическое оборудование для <span>автомоек, очистки стоков</span> и автоматизации
+        </h1>
+        <p>
+          Компания <strong>«Комплексные сети»</strong> оснащает легковые и грузовые моечные комплексы аппаратами высокого давления (Kärcher и профессиональные аналоги), внедряет системы очистки сточных вод и промышленную автоматику под ключ.
+        </p>
+        <div class="hero-actions">
+          <a href="#configurator" class="btn btn-accent">Подобрать конфигурацию</a>
+          <a href="#directions" class="btn btn-outline-light">Смотреть направления</a>
+        </div>
+        <div class="hero-tags">
+          <span class="hero-tag">АВД Kärcher HD / HDS и аналоги</span>
+          <span class="hero-tag">Грузовые и легковые мойки</span>
+          <span class="hero-tag">Оборотное водоснабжение</span>
+          <span class="hero-tag">АСУ ТП и шкафы управления</span>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="hero-panel-title">Инженерные показатели решений</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value accent">150–500 бар</div>
+            <div class="metric-label">Рабочее давление стационарных и мобильных АВД</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value cyan">до 85%</div>
+            <div class="metric-label">Экономия чистой воды с системой оборотного водоснабжения</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">24/7</div>
+            <div class="metric-label">Автоматический контроль насосов, уровней и давления</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">Под ключ</div>
+            <div class="metric-label">От обследования объекта до пусконаладки и сервиса</div>
+          </div>
+        </div>
+        <div class="hero-panel-note">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Подбираем оборудование под нормативы сброса и реальную нагрузку вашего объекта.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Directions -->
+  <section class="section" id="directions">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Основные направления</span>
+        <h2>Комплексное оснащение моечных и инженерных систем</h2>
+        <p>Объединяем моечное оборудование высокого давления, очистные сооружения и автоматизацию в единую надёжную технологическую сеть.</p>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Card 1 -->
+        <article class="service-card">
+          <div class="service-head">
+            <div class="service-icon yellow">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14l4 4v4a2 2 0 0 1-2 2h-2"></path>
+                <circle cx="7.5" cy="17.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <span class="service-tag">Легковой транспорт</span>
+          </div>
+          <h3>Мойки высокого давления для легковых авто</h3>
+          <p>Профессиональные аппараты высокого давления Kärcher и проверенные аналоги для классических автомоечных комплексов, СТО и моек самообслуживания.</p>
+          <ul class="service-list">
+            <li>Аппараты без нагрева (HD) и с нагревом воды (HDS)</li>
+            <li>Стационарные насосные станции на 1–12 постов</li>
+            <li>Пантографы, пеногенераторы, дозаторы автохимии</li>
+            <li>Системы умягчения воды и обратного осмоса</li>
+          </ul>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="service-card">
+          <div class="service-head">
+            <div class="service-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <span class="service-tag">Грузовой транспорт</span>
+          </div>
+          <h3>Грузовые мойки и спецтехника</h3>
+          <p>Высокопроизводительные комплексы для фур, автобусов, строительной и карьерной техники с усиленной подачей воды и защитой от тяжёлых загрязнений.</p>
+          <ul class="service-list">
+            <li>Промышленные АВД повышенной производительности</li>
+            <li>Арочные системы и мойка днища / шасси</li>
+            <li>Решения для транспортных парков и логистических центров</li>
+            <li>Подогрев воды и магистрали высокого давления из нержавейки</li>
+          </ul>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="service-card">
+          <div class="service-head">
+            <div class="service-icon green">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                <path d="M8 14a4 4 0 0 0 8 0"></path>
+              </svg>
+            </div>
+            <span class="service-tag">Экология и водоочистка</span>
+          </div>
+          <h3>Системы очистки сточных вод от автомоек</h3>
+          <p>Локальные очистные сооружения и установки оборотного водоснабжения для повторного использования воды и соответствия требованиям сброса в канализацию.</p>
+          <ul class="service-list">
+            <li>Пескоуловители, грязеотстойники и нефтеуловители</li>
+            <li>Физико-химическая очистка, флотация и сорбция</li>
+            <li>Установки оборотного водоснабжения (возврат до 85% воды)</li>
+            <li>Удаление взвешенных веществ, нефтепродуктов и ПАВ</li>
+          </ul>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="service-card">
+          <div class="service-head">
+            <div class="service-icon indigo">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line>
+                <line x1="20" y1="14" x2="23" y2="14"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line>
+                <line x1="1" y1="14" x2="4" y2="14"></line>
+              </svg>
+            </div>
+            <span class="service-tag">Автоматизация</span>
+          </div>
+          <h3>Промышленная автоматизация и диспетчеризация</h3>
+          <p>Сборка шкафов управления и внедрение систем автоматизации для стабильной, безопасной и экономичной работы всего технологического оборудования.</p>
+          <ul class="service-list">
+            <li>Шкафы управления на базе ПЛК и частотных преобразователей</li>
+            <li>Автоматическое управление насосами, клапанами и дозаторами</li>
+            <li>Защита от сухого хода, перегрузок и протечек</li>
+            <li>Учёт расхода воды, электроэнергии и удалённый мониторинг</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Configurator -->
+  <section class="section section-alt" id="configurator">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Интерактивный подбор</span>
+        <h2>Соберите предварительную конфигурацию объекта</h2>
+        <p>Выберите параметры вашей мойки или производственной площадки — система сформирует рекомендуемый состав оборудования для расчёта.</p>
+      </div>
+
+      <div class="configurator">
+        <div>
+          <div class="config-group">
+            <span class="config-label">1. Тип объекта</span>
+            <div class="pill-group" id="typeButtons">
+              <button type="button" class="pill-btn active" data-type="car">Легковая автомойка</button>
+              <button type="button" class="pill-btn" data-type="truck">Грузовая мойка</button>
+              <button type="button" class="pill-btn" data-type="self">Мойка самообслуживания</button>
+              <button type="button" class="pill-btn" data-type="fleet">Автопарк / СТО</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">2. Количество моечных постов</span>
+            <div class="range-wrap">
+              <input type="range" id="postsRange" min="1" max="12" value="3" />
+              <div class="range-val" id="postsValue">3 поста</div>
+            </div>
+          </div>
+
+          <div class="config-group" style="margin-bottom: 0;">
+            <span class="config-label">3. Дополнительные системы</span>
+            <div class="check-list">
+              <label class="check-item">
+                <input type="checkbox" id="optRecycle" checked />
+                <span>Система очистки стоков и оборотного водоснабжения</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optAuto" checked />
+                <span>Шкаф автоматизации (ПЛК, частотники, учёт и защита)</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="optHeat" />
+                <span>Подогрев воды (АВД с нагревом / теплообменник)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-result">
+          <div>
+            <h3 id="resultTitle">Комплекс для легковой автомойки (3 поста)</h3>
+            <p class="config-result-sub">Предварительный состав технологического оборудования:</p>
+            <ul class="spec-list" id="specList"></ul>
+          </div>
+
+          <div>
+            <div class="spec-highlight">
+              <span>Расчётная экономия свежей воды</span>
+              <strong id="waterSaving">до 80%</strong>
+            </div>
+            <button type="button" class="btn btn-accent" id="applyConfigBtn" style="width: 100%;">
+              Перенести конфигурацию в заявку
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section section-dark" id="process">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Как мы работаем</span>
+        <h2>Полный цикл реализации проекта</h2>
+        <p>Берём на себя техническую часть — от расчёта гидравлики и водоочистки до запуска автоматики и обучения персонала.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">ЭТАП 01</div>
+          <h3>Аудит и ТЗ</h3>
+          <p>Изучаем пропускную способность, доступные мощности по воде и электричеству, требования к стокам.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">ЭТАП 02</div>
+          <h3>Подбор и проект</h3>
+          <p>Подбираем аппараты высокого давления, очистные сооружения и схему автоматизации с прозрачной сметой.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">ЭТАП 03</div>
+          <h3>Поставка и монтаж</h3>
+          <p>Поставляем оборудование, монтируем магистрали высокого давления, узлы водоочистки и шкафы управления.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">ЭТАП 04</div>
+          <h3>Пусконаладка и сервис</h3>
+          <p>Настраиваем режимы работы, проводим испытания, обучаем сотрудников и обеспечиваем сервисное сопровождение.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Advantages -->
+  <section class="section" id="advantages">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Почему «Комплексные сети»</span>
+        <h2>Надёжность в ежедневной промышленной нагрузке</h2>
+      </div>
+
+      <div class="adv-grid">
+        <div class="adv-card">
+          <h3>Проверенные бренды и аналоги</h3>
+          <p>Работаем с оборудованием Kärcher и надёжными промышленными аналогами с доступными комплектующими и ремкомплектами.</p>
+        </div>
+        <div class="adv-card">
+          <h3>Соответствие экологическим нормам</h3>
+          <p>Проектируем очистные системы так, чтобы очищенная вода безопасно возвращалась в оборот и проходила контроль сбросов.</p>
+        </div>
+        <div class="adv-card">
+          <h3>Собственная автоматизация</h3>
+          <p>Объединяем насосы, очистку и дозирование в единую автоматизированную систему с защитой от аварийных ситуаций.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacts -->
+  <section class="section section-alt" id="contacts">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Контакты и заявка</span>
+        <h2>Обсудим ваш проект</h2>
+        <p>Оставьте заявку — подготовим технико-коммерческое предложение под параметры вашего объекта.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-item">
+            <span>Компания</span>
+            <strong>ООО «Комплексные сети»</strong>
+          </div>
+          <div class="contact-item">
+            <span>Телефон (тестовые данные)</span>
+            <strong>+7 (000) 000-00-00</strong>
+          </div>
+          <div class="contact-item">
+            <span>Электронная почта (тестовые данные)</span>
+            <strong>info@kompleksnye-seti.ru</strong>
+          </div>
+          <div class="contact-item">
+            <span>Режим работы</span>
+            <strong>Пн–Пт: 09:00 – 18:00</strong>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="nameInput">Ваше имя *</label>
+              <input type="text" id="nameInput" placeholder="Иван Петров" required />
+            </div>
+            <div class="field">
+              <label for="phoneInput">Телефон или Email *</label>
+              <input type="text" id="phoneInput" placeholder="+7 (999) 123-45-67" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="commentInput">Описание задачи / конфигурация</label>
+            <textarea id="commentInput" rows="4" placeholder="Например: нужна грузовая мойка на 2 поста с оборотным водоснабжением и автоматикой..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Отправить заявку</button>
+
+          <div class="form-status" id="formStatus">
+            Спасибо! Демо-заявка принята. На боевом сайте здесь будет отправка данных на почту или в CRM.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 ООО «Комплексные сети». Все права защищены.</div>
+      <div>Технологическое оборудование • Автомойки • Очистка стоков • Автоматизация</div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    menuToggle.addEventListener('click', () => {
+      mainNav.classList.toggle('open');
+    });
+
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mainNav.classList.remove('open'));
+    });
+
+    // Interactive configurator
+    const state = {
+      type: 'car',
+      posts: 3,
+      recycle: true,
+      auto: true,
+      heat: false
+    };
+
+    const typeMeta = {
+      car: {
+        title: 'Комплекс для легковой автомойки',
+        avd: 'Профессиональные АВД Kärcher HD (или аналог, 180–200 бар)',
+        flowPerPost: 0.9
+      },
+      truck: {
+        title: 'Комплекс для грузовой мойки',
+        avd: 'Усиленные промышленные АВД (200–250 бар, повышенный расход) + узел мойки шасси',
+        flowPerPost: 1.8
+      },
+      self: {
+        title: 'Мойка самообслуживания',
+        avd: 'Стационарная насосная рама высокого давления + терминалы управления постами',
+        flowPerPost: 0.8
+      },
+      fleet: {
+        title: 'Моечный пост для автопарка / СТО',
+        avd: 'Компактные стационарные или мобильные АВД Kärcher HD/HDS + магистраль до постов',
+        flowPerPost: 1.1
+      }
+    };
+
+    const typeButtons = document.querySelectorAll('#typeButtons .pill-btn');
+    const postsRange = document.getElementById('postsRange');
+    const postsValue = document.getElementById('postsValue');
+    const optRecycle = document.getElementById('optRecycle');
+    const optAuto = document.getElementById('optAuto');
+    const optHeat = document.getElementById('optHeat');
+    const resultTitle = document.getElementById('resultTitle');
+    const specList = document.getElementById('specList');
+    const waterSaving = document.getElementById('waterSaving');
+    const applyConfigBtn = document.getElementById('applyConfigBtn');
+    const commentInput = document.getElementById('commentInput');
+
+    function formatPosts(n) {
+      if (n === 1) return '1 пост';
+      if (n >= 2 && n <= 4) return n + ' поста';
+      return n + ' постов';
+    }
+
+    function renderConfig() {
+      const meta = typeMeta[state.type];
+      const postsLabel = formatPosts(state.posts);
+      postsValue.textContent = postsLabel;
+      resultTitle.textContent = `${meta.title} (${postsLabel})`;
+
+      const capacity = Math.max(1, Math.ceil(state.posts * meta.flowPerPost));
+      const items = [
+        `${meta.avd} — расчёт на ${postsLabel}`
+      ];
+
+      if (state.heat) {
+        items.push('Узел подогрева воды (HDS / бойлерная группа для удаления масел и наледи)');
+      }
+
+      if (state.recycle) {
+        items.push(`Система очистки сточных вод и оборотного водоснабжения производительностью от ${capacity} м³/ч (песко- и нефтеуловитель + фильтрация)`);
+        waterSaving.textContent = state.type === 'truck' ? 'до 85%' : 'до 80%';
+      } else {
+        items.push('Базовый узел предварительной очистки стоков (пескоуловитель / отстойник)');
+        waterSaving.textContent = 'без оборота (0%)';
+      }
+
+      if (state.auto) {
+        items.push('Шкаф автоматизации (ПЛК, частотное регулирование насосов, защита от сухого хода, учёт расхода)');
+      }
+
+      specList.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+    }
+
+    typeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.type;
+        renderConfig();
+      });
+    });
+
+    postsRange.addEventListener('input', e => {
+      state.posts = Number(e.target.value);
+      renderConfig();
+    });
+
+    optRecycle.addEventListener('change', e => {
+      state.recycle = e.target.checked;
+      renderConfig();
+    });
+
+    optAuto.addEventListener('change', e => {
+      state.auto = e.target.checked;
+      renderConfig();
+    });
+
+    optHeat.addEventListener('change', e => {
+      state.heat = e.target.checked;
+      renderConfig();
+    });
+
+    applyConfigBtn.addEventListener('click', () => {
+      const items = Array.from(specList.querySelectorAll('li')).map(li => '• ' + li.textContent).join('\n');
+      commentInput.value = `Запрос расчёта: ${resultTitle.textContent}\n${items}`;
+      document.getElementById('contacts').scrollIntoView({ behavior: 'smooth' });
+      commentInput.focus();
+    });
+
+    renderConfig();
+
+    // Demo form submission
+    const contactForm = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+
+    contactForm.addEventListener('submit', e => {
+      e.preventDefault();
+      formStatus.classList.add('show');
+      contactForm.reset();
+    });
+  </script>
+</body>
+</html>
