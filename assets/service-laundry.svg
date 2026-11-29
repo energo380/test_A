@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430">
+  <defs>
+    <linearGradient id="bgL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="steelL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="softener" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369a1"/><stop offset="38%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <radialGradient id="drum" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#bae6fd"/><stop offset="55%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <filter id="shL"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.2"/></filter>
+  </defs>
+  <rect width="760" height="320" fill="url(#bgL)"/>
+  <rect y="320" width="760" height="110" fill="#cbd5e1"/>
+  <line x1="0" y1="320" x2="760" y2="320" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="55" y="18" width="280" height="8" rx="4" fill="#ffffff"/>
+  <rect x="420" y="18" width="280" height="8" rx="4" fill="#ffffff"/>
+  <path d="M52,72 L695,72 M52,96 L695,96" stroke="#94a3b8" stroke-width="9"/>
+  <g filter="url(#shL)">
+    <g transform="translate(46,125)">
+      <rect width="144" height="222" rx="10" fill="url(#steelL)" stroke="#64748b" stroke-width="2"/>
+      <rect x="16" y="16" width="54" height="22" rx="4" fill="#0f172a"/>
+      <rect x="20" y="20" width="32" height="14" rx="2" fill="#38bdf8"/>
+      <circle cx="112" cy="27" r="7" fill="#ef4444"/><circle cx="92" cy="27" r="7" fill="#22c55e"/>
+      <circle cx="72" cy="128" r="52" fill="#94a3b8" stroke="#475569" stroke-width="5"/>
+      <circle cx="72" cy="128" r="39" fill="url(#drum)"/>
+      <path d="M40,136 Q72,118 104,136 A39,39 0 0 1 40,136 Z" fill="#38bdf8" opacity="0.45"/>
+    </g>
+    <g transform="translate(206,125)">
+      <rect width="144" height="222" rx="10" fill="url(#steelL)" stroke="#64748b" stroke-width="2"/>
+      <rect x="16" y="16" width="54" height="22" rx="4" fill="#0f172a"/>
+      <rect x="20" y="20" width="32" height="14" rx="2" fill="#38bdf8"/>
+      <circle cx="112" cy="27" r="7" fill="#ef4444"/><circle cx="92" cy="27" r="7" fill="#22c55e"/>
+      <circle cx="72" cy="128" r="52" fill="#94a3b8" stroke="#475569" stroke-width="5"/>
+      <circle cx="72" cy="128" r="39" fill="url(#drum)"/>
+      <path d="M40,130 Q72,148 104,130 A39,39 0 0 1 40,130 Z" fill="#38bdf8" opacity="0.45"/>
+    </g>
+    <g transform="translate(366,125)">
+      <rect width="144" height="222" rx="10" fill="url(#steelL)" stroke="#64748b" stroke-width="2"/>
+      <rect x="16" y="16" width="54" height="22" rx="4" fill="#0f172a"/>
+      <rect x="20" y="20" width="32" height="14" rx="2" fill="#38bdf8"/>
+      <circle cx="112" cy="27" r="7" fill="#ef4444"/><circle cx="92" cy="27" r="7" fill="#22c55e"/>
+      <circle cx="72" cy="128" r="52" fill="#94a3b8" stroke="#475569" stroke-width="5"/>
+      <circle cx="72" cy="128" r="39" fill="url(#drum)"/>
+      <path d="M40,134 Q72,118 104,134 A39,39 0 0 1 40,134 Z" fill="#38bdf8" opacity="0.45"/>
+    </g>
+  </g>
+  <g transform="translate(555,140)" filter="url(#shL)">
+    <g>
+      <rect x="0" y="182" width="54" height="24" rx="4" fill="#1e293b"/>
+      <rect x="4" y="22" width="46" height="164" rx="18" fill="url(#softener)"/>
+      <rect x="12" y="0" width="30" height="24" rx="4" fill="#1e293b"/>
+      <rect x="17" y="6" width="20" height="8" rx="2" fill="#38bdf8"/>
+    </g>
+    <g transform="translate(66,0)">
+      <rect x="0" y="182" width="54" height="24" rx="4" fill="#1e293b"/>
+      <rect x="4" y="22" width="46" height="164" rx="18" fill="url(#softener)"/>
+      <rect x="12" y="0" width="30" height="24" rx="4" fill="#1e293b"/>
+      <rect x="17" y="6" width="20" height="8" rx="2" fill="#38bdf8"/>
+    </g>
+    <g transform="translate(132,0)">
+      <rect x="0" y="182" width="54" height="24" rx="4" fill="#1e293b"/>
+      <rect x="4" y="22" width="46" height="164" rx="18" fill="url(#softener)"/>
+      <rect x="12" y="0" width="30" height="24" rx="4" fill="#1e293b"/>
+      <rect x="17" y="6" width="20" height="8" rx="2" fill="#38bdf8"/>
+    </g>
+  </g>
+</svg>
