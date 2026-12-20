@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" as="image" href="assets/hero-complex.svg" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
   <style>
     /* Hero with realistic industrial architectural backdrop */
     .hero {
@@ -990,7 +990,7 @@
   </footer>
 
   <script src="config.js?v=1"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script>
     KSApp.initNavigation();
     KSApp.initAuthUI();
@@ -1159,7 +1159,7 @@
         });
         document.getElementById('reviewText').value = '';
         if (res.queued) {
-          showAlert(alertEl, 'warn', 'Нет связи с Google Таблицей: отзыв сохранён в буфере браузера и отправится автоматически при появлении связи.');
+          showAlert(alertEl, 'warn', 'Нет связи с сервером: отзыв сохранён в буфере браузера и отправится автоматически при появлении связи.');
         } else {
           showAlert(alertEl, 'success', 'Спасибо! Ваш отзыв опубликован с текущей датой и временем.');
         }
@@ -1190,7 +1190,7 @@
           showAlert(
             alertEl,
             'warn',
-            `Заявка (${res.item.createdAt}) сохранена в буфере браузера из-за временной недоступности Google Таблицы — она отправится автоматически!`
+            `Заявка (${res.item.createdAt}) сохранена в буфере браузера из-за временной недоступности сервера — она отправится автоматически!`
           );
         } else {
           showAlert(
