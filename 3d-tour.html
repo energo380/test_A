@@ -7,7 +7,7 @@
   <meta name="description" content="Реалистичная интерактивная 3D-модель моечного комплекса с системой оборотного водоснабжения, флотацией, фильтрацией, АВД и шкафом ПЛК." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <style>
     body { background: #060c18; color: #fff; }
 
@@ -148,7 +148,7 @@
           </svg>
         </div>
         <div class="logo-text">
-          <strong>Комплексные сети</strong>
+          <strong data-ks-text="companyName">Комплексные сети</strong>
           <span>3D-визуализация комплекса</span>
         </div>
       </a>
@@ -254,7 +254,8 @@
   </main>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=1"></script>
+  <script src="app.js?v=3"></script>
   <script>
     KSApp.initNavigation();
     KSApp.initAuthUI();

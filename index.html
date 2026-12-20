@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" as="image" href="assets/hero-complex.svg" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <style>
     /* Hero with realistic industrial architectural backdrop */
     .hero {
@@ -570,8 +570,8 @@
           </svg>
         </div>
         <div class="logo-text">
-          <strong>Комплексные сети</strong>
-          <span>Водоподготовка и оборудование</span>
+          <strong data-ks-text="companyName">Комплексные сети</strong>
+          <span data-ks-text="companyTagline">Водоподготовка и оборудование</span>
         </div>
       </a>
 
@@ -926,19 +926,38 @@
         <div class="contact-info">
           <div class="contact-item">
             <span>Компания</span>
-            <strong>ООО «Комплексные сети»</strong>
+            <strong data-ks-text="companyName">ООО «Комплексные сети»</strong>
           </div>
-          <div class="contact-item">
+          <div class="contact-item" data-ks-optional="1">
             <span>Телефон</span>
-            <strong>+7 (000) 000-00-00</strong>
+            <strong><a data-ks-tel="phone" href="tel:+70000000000">+7 (000) 000-00-00</a></strong>
           </div>
-          <div class="contact-item">
+          <div class="contact-item" data-ks-optional="1" style="display:none;">
+            <span>Дополнительный телефон</span>
+            <strong><a data-ks-tel="phone2" href="#"></a></strong>
+          </div>
+          <div class="contact-item" data-ks-optional="1">
             <span>Электронная почта</span>
-            <strong>info@kompleksnye-seti.ru</strong>
+            <strong><a data-ks-mailto="email" href="mailto:info@kompleksnye-seti.ru">info@kompleksnye-seti.ru</a></strong>
           </div>
           <div class="contact-item">
             <span>Режим работы</span>
-            <strong>Пн–Пт: 09:00 – 18:00</strong>
+            <strong data-ks-text="workHours">Пн–Пт: 09:00 – 18:00</strong>
+          </div>
+          <div class="contact-item" data-ks-optional="1" style="display:none;">
+            <span>Адрес</span>
+            <strong data-ks-optional-text="address"></strong>
+          </div>
+          <div class="contact-item" id="companyMessengersBox" style="display:none;">
+            <span>Мессенджеры</span>
+            <div class="messengers-links" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+          </div>
+          <div class="req-card" id="companyRequisitesCard" style="display:none;">
+            <div class="req-card-head">
+              <h4>Реквизиты компании</h4>
+              <button type="button" class="btn btn-outline btn-sm" id="copyRequisitesBtn">Скопировать реквизиты</button>
+            </div>
+            <dl class="req-dl"></dl>
           </div>
         </div>
 
@@ -960,7 +979,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div>© 2026 ООО «Комплексные сети». Водоподготовка, технологическое оборудование, очистка стоков и автоматизация.</div>
+      <div data-ks-text="footerText">© 2026 ООО «Комплексные сети». Водоподготовка, технологическое оборудование, очистка стоков и автоматизация.</div>
       <div class="footer-links">
         <a href="#directions">Направления</a>
         <a href="map.html">Карта поставок</a>
@@ -970,7 +989,8 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=1"></script>
+  <script src="app.js?v=3"></script>
   <script>
     KSApp.initNavigation();
     KSApp.initAuthUI();
@@ -992,7 +1012,10 @@
               <strong>${KSApp.escapeHtml(user.fio)}</strong><br/>
               <span style="color:var(--text-muted);">${KSApp.escapeHtml(user.company)} • ${KSApp.escapeHtml(user.phone)}</span>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="KSApp.logoutUser()">Выйти</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openProfileModal()">Кабинет</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="KSApp.logoutUser()">Выйти</button>
+            </div>
           </div>
         `;
         reviewInfo.innerHTML = chipHtml;
@@ -1087,6 +1110,17 @@
         }
         container.innerHTML = items.map(r => {
           const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) + '☆'.repeat(5 - Math.max(1, Math.min(5, Number(r.rating) || 5)));
+          const replyHtml = String(r.adminReply || '').trim()
+            ? `
+              <div class="review-reply">
+                <div class="review-reply-head">
+                  <strong>Ответ компании • ${KSApp.escapeHtml(r.adminReplyAuthor || 'Администратор')}</strong>
+                  <span>${KSApp.escapeHtml(r.adminReplyAt || '')}</span>
+                </div>
+                <p>${KSApp.escapeHtml(r.adminReply)}</p>
+              </div>
+            `
+            : '';
           return `
             <article class="review-card">
               <div class="review-head">
@@ -1100,6 +1134,7 @@
                 </div>
               </div>
               <p>${KSApp.escapeHtml(r.text)}</p>
+              ${replyHtml}
             </article>
           `;
         }).join('');
@@ -1115,16 +1150,24 @@
         openAuthModal('login');
         return;
       }
+      const btn = document.getElementById('reviewSubmitBtn');
+      btn.disabled = true;
       try {
-        await KSApp.addReview({
+        const res = await KSApp.addReview({
           rating: document.getElementById('reviewRating').value,
           text: document.getElementById('reviewText').value
         });
         document.getElementById('reviewText').value = '';
-        showAlert(alertEl, 'success', 'Спасибо! Ваш отзыв опубликован с текущей датой и временем.');
+        if (res.queued) {
+          showAlert(alertEl, 'warn', 'Нет связи с Google Таблицей: отзыв сохранён в буфере браузера и отправится автоматически при появлении связи.');
+        } else {
+          showAlert(alertEl, 'success', 'Спасибо! Ваш отзыв опубликован с текущей датой и временем.');
+        }
         loadReviews();
       } catch (err) {
         showAlert(alertEl, 'error', err.message);
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1135,22 +1178,35 @@
         openAuthModal('login');
         return;
       }
+      const btn = document.getElementById('requestSubmitBtn');
+      btn.disabled = true;
       try {
-        const item = await KSApp.addRequest({
+        const res = await KSApp.addRequest({
           message: document.getElementById('commentInput').value,
           configSummary: currentConfigSummary
         });
         document.getElementById('commentInput').value = '';
-        showAlert(
-          alertEl,
-          'success',
-          `Заявка принята (${item.createdAt})! Наш инженер свяжется с вами в ближайшее время.`
-        );
+        if (res.queued) {
+          showAlert(
+            alertEl,
+            'warn',
+            `Заявка (${res.item.createdAt}) сохранена в буфере браузера из-за временной недоступности Google Таблицы — она отправится автоматически!`
+          );
+        } else {
+          showAlert(
+            alertEl,
+            'success',
+            `Заявка принята (${res.item.createdAt})! Наш инженер свяжется с вами в ближайшее время.`
+          );
+        }
       } catch (err) {
         showAlert(alertEl, 'error', err.message);
+      } finally {
+        btn.disabled = false;
       }
     });
 
+    window.addEventListener('ks:data-updated', loadReviews);
     loadReviews();
   </script>
 </body>
