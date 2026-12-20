@@ -75,6 +75,7 @@
 
   <main class="admin-wrap">
     <div class="container">
+      <!-- ФОРМА ВХОДА АДМИНИСТРАТОРА -->
       <div class="admin-card login-card" id="adminLoginBox">
         <h2 style="margin-bottom:8px;">Вход администратора</h2>
         <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;">
@@ -95,7 +96,9 @@
         </form>
       </div>
 
+      <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
       <div id="adminDashboard" style="display:none;">
+        <!-- Карточка состояния связи с сервером -->
         <div class="admin-card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
             <div>
@@ -132,6 +135,7 @@
           </details>
         </div>
 
+        <!-- Вкладки -->
         <div class="tabs">
           <button type="button" class="tab-btn active" data-tab="company" id="tabCompanyBtn">Реквизиты и контакты</button>
           <button type="button" class="tab-btn" data-tab="requests">Заявки (<span id="cntReq">0</span>)</button>
@@ -141,6 +145,7 @@
           <button type="button" class="tab-btn" data-tab="access" id="tabAccessBtn" style="display:none;">Доступ сотрудников (<span id="cntStaff">0</span>)</button>
         </div>
 
+        <!-- ВКЛАДКА 1: РЕКВИЗИТЫ И КОНТАКТЫ КОМПАНИИ -->
         <section class="tab-panel active" id="panel-company">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Реквизиты, телефоны и контакты компании</h3>
@@ -258,6 +263,7 @@
           </div>
         </section>
 
+        <!-- ВКЛАДКА 2: ЗАЯВКИ -->
         <section class="tab-panel" id="panel-requests">
           <div class="admin-card">
             <h3 style="margin-bottom:8px;">Заявки посетителей с сайта</h3>
@@ -275,6 +281,7 @@
           </div>
         </section>
 
+        <!-- ВКЛАДКА 3: ОТЗЫВЫ И ОТВЕТЫ АДМИНИСТРАТОРА -->
         <section class="tab-panel" id="panel-reviews">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Модерация отзывов и ответы компании</h3>
@@ -300,6 +307,7 @@
           </div>
         </section>
 
+        <!-- ВКЛАДКА 4: ЗАРЕГИСТРИРОВАННЫЕ КЛИЕНТЫ -->
         <section class="tab-panel" id="panel-users">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Зарегистрированные клиенты (абоненты)</h3>
@@ -325,6 +333,7 @@
           </div>
         </section>
 
+        <!-- ВКЛАДКА 5: ТОЧКИ 3D-КАРТЫ -->
         <section class="tab-panel" id="panel-map">
           <div class="admin-card" id="map-admin">
             <h3 style="margin-bottom:6px;">Добавить или изменить точку на 3D-карте</h3>
@@ -419,6 +428,7 @@
           </div>
         </section>
 
+        <!-- ВКЛАДКА 6: ДОСТУП СОТРУДНИКОВ -->
         <section class="tab-panel" id="panel-access">
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Сотрудники с доступом к панели</h3>
@@ -433,7 +443,8 @@
                   <label for="stRole">Роль</label>
                   <select id="stRole">
                     <option value="staff">Сотрудник (заявки, отзывы, карта)</option>
-                    <option value="admin">Главный администратор (всё)</option>
+                    <option value="admin">Администратор (управление сайтом)</option>
+                    <option value="configurator" id="stRoleCfgOpt" hidden>Настройщик (полный доступ + URL и токен)</option>
                   </select>
                 </div>
               </div>
@@ -460,7 +471,7 @@
   </main>
 
   <script src="config.js?v=1"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
   <script>
     KSApp.initNavigation();
 
@@ -490,6 +501,8 @@
         const roleLabel = isCfg ? 'Настройщик' : (session.role === 'admin' ? 'Админ' : 'Сотрудник');
         staffBadge.textContent = `${session.name || session.login} (${roleLabel})`;
         document.getElementById('configuratorTechBlock').style.display = isCfg ? '' : 'none';
+        const cfgOpt = document.getElementById('stRoleCfgOpt');
+        if (cfgOpt) cfgOpt.hidden = !isCfg;
         document.getElementById('tabAccessBtn').style.display = isMainAdmin ? '' : 'none';
         document.getElementById('tabCompanyBtn').style.display = isMainAdmin ? '' : 'none';
         if (!isMainAdmin && document.getElementById('panel-company').classList.contains('active')) {
@@ -584,7 +597,7 @@
       );
       updateConnectionBanner();
       showAlert(document.getElementById('gasAlert'), 'info', 'Локальные настройки применены. Проверяем связь…');
-      await KSApp.syncNow(false, true);
+      await KSApp.syncNow(false);
       await renderAllPanelsFromCache();
     });
 
@@ -592,7 +605,7 @@
       KSApp.clearGasConfigOverride();
       updateConnectionBanner();
       showAlert(document.getElementById('gasAlert'), 'info', 'Используются настройки из config.js.');
-      await KSApp.syncNow(false, true);
+      await KSApp.syncNow(false);
       await renderAllPanelsFromCache();
     });
 
@@ -618,6 +631,8 @@
       if (st.state === 'live') showAlert(alertEl, 'success', 'Все разделы обновлены с сервера.');
       else if (st.state === 'error') showAlert(alertEl, 'error', st.error || 'Нет связи с сервером.');
     });
+
+    // ===================== РЕКВИЗИТЫ КОМПАНИИ =====================
 
     function fillSettingsForm(s) {
       const map = {
@@ -688,6 +703,8 @@
         btn.disabled = false;
       }
     });
+
+    // ===================== ЗАЯВКИ =====================
 
     document.querySelectorAll('#reqFilterBar .filter-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -767,6 +784,8 @@
         KSApp.showToast('Заявка удалена.');
       } catch (err) { alert(err.message); }
     };
+
+    // ===================== ОТЗЫВЫ И ОТВЕТЫ КОМПАНИИ =====================
 
     document.getElementById('adminAddReviewForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -910,6 +929,8 @@
       } catch (err) { alert(err.message); }
     };
 
+    // ===================== ПОЛЬЗОВАТЕЛИ (РЕГИСТРАЦИИ) =====================
+
     function renderUsers() {
       document.getElementById('cntUsr').textContent = cachedUsers.length;
       const tbody = document.getElementById('usersTableBody');
@@ -949,6 +970,8 @@
         KSApp.showToast('Абонент удалён.');
       } catch (err) { alert(err.message); }
     };
+
+    // ===================== ТОЧКИ 3D-КАРТЫ =====================
 
     document.getElementById('ptPreset').addEventListener('change', e => {
       if (!e.target.value) return;
@@ -1027,6 +1050,8 @@
       } catch (err) { alert(err.message); }
     };
 
+    // ===================== СОТРУДНИКИ И ДОСТУП =====================
+
     document.getElementById('staffForm').addEventListener('submit', async e => {
       e.preventDefault();
       const alertEl = document.getElementById('staffAlert');
@@ -1080,6 +1105,8 @@
         KSApp.showToast('Доступ удалён.');
       } catch (err) { alert(err.message); }
     };
+
+    // ===================== ЗАГРУЗКА ВСЕХ ДАННЫХ =====================
 
     async function renderAllPanelsFromCache() {
       cachedSettings = await KSApp.getSettings();

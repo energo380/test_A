@@ -1,6 +1,6 @@
 /**
  * Общий модуль данных, авторизации абонентов и администратора,
- * динамических реквизитов компании и надёжной синхронизации с сервером
+ * динамических реквизитов компании и надёжной синхронизации с Google Sheets
  * (с индикацией доступности сервера, локальным кэшем и офлайн-буфером отправки
  * по аналогии с проектом AVR) для сайта ООО «Комплексные сети».
  */
@@ -29,7 +29,7 @@ const KSApp = (() => {
   const ADMIN_PASS_HASH = '8235d0b89deb1d5e5fe6d19b43b60c758c0f0be67022bb316c29461450e88f41';
   const CONFIGURATOR_HASH = '2d492441edfbbdab9fc1d9101cb7c24db9da333ebf57299bcc80b428ed690248';
 
-  const RETRY_DELAYS = [20000, 60000, 150000];
+  const RETRY_DELAYS = [20000, 60000, 150000]; // 20 с, 60 с, 150 с (как в AVR)
   const RETRYABLE_CODES = ['network', 'timeout', 'http', 'format', 'server_error', 'busy', 'error'];
 
   const DEFAULT_SETTINGS = {
@@ -97,6 +97,8 @@ const KSApp = (() => {
       adminReplyAt: ''
     }
   ];
+
+  // ===================== КОНФИГУРАЦИЯ (config.js + локальные переопределения) =====================
 
   function rawConfig() {
     return (typeof window !== 'undefined' && window.KS_CONFIG) ? window.KS_CONFIG : {};
@@ -188,6 +190,8 @@ const KSApp = (() => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+
+  // ===================== SHA-256 (чистый синхронный для офлайн-проверки админа) =====================
 
   function sha256(ascii) {
     function rightRotate(v, amount) {
@@ -290,14 +294,20 @@ const KSApp = (() => {
     return null;
   }
 
+  function isConfiguratorLogin(login) {
+    const digLogin = normalizeDigits(login);
+    return !!digLogin && sha256(ADMIN_SALT + digLogin) === CONFIGURATOR_HASH;
+  }
+
   function isReservedAdminLogin(login) {
     const cleanLogin = String(login || '').trim().toLowerCase();
-    const digLogin = normalizeDigits(login);
     return (
       sha256(ADMIN_SALT + cleanLogin) === ADMIN_LOGIN_HASH ||
-      (!!digLogin && sha256(ADMIN_SALT + digLogin) === CONFIGURATOR_HASH)
+      isConfiguratorLogin(login)
     );
   }
+
+  // ===================== СЕССИЯ АДМИНИСТРАТОРА / СОТРУДНИКА =====================
 
   function getAdminSession() {
     try {
@@ -340,7 +350,10 @@ const KSApp = (() => {
     if (getGasUrl()) {
       try {
         const res = await callGas('POST', 'adminLogin', { login: sendLogin, password: sendPass });
-        const staff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+        const rawStaff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+        const staff = cfgLocal
+          ? Object.assign({}, rawStaff, { login: rawStaff.login || cfgLocal.login, name: rawStaff.name || cfgLocal.name, role: 'configurator' })
+          : rawStaff;
         setAdminSession({ login: staff.login, pass: sendPass, name: staff.name, role: staff.role });
         setSyncState('live');
         qRun();
@@ -357,6 +370,7 @@ const KSApp = (() => {
         if (!RETRYABLE_CODES.includes(err.code)) {
           throw err;
         }
+        // Сервер временно недоступен — проверяем офлайн-хеш администратора
         const offlineStaff = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
         if (offlineStaff) {
           setAdminSession({ login: offlineStaff.login, pass: sendPass, name: offlineStaff.name, role: offlineStaff.role });
@@ -379,6 +393,8 @@ const KSApp = (() => {
     return s ? { adminLogin: s.login, adminPass: s.pass } : {};
   }
 
+  // ===================== НИЗКОУРОВНЕВЫЙ ОБМЕН (как call() в AVR) =====================
+
   class ApiError extends Error {
     constructor(code, message) {
       super(message);
@@ -388,7 +404,7 @@ const KSApp = (() => {
 
   async function callGas(method, action, payload = {}, timeoutMs) {
     const url = getGasUrl();
-    if (!url) throw new ApiError('not_configured', 'Адрес сервера не указан.');
+    if (!url) throw new ApiError('not_configured', 'Адрес скрипта Google не указан в config.js.');
     const token = getApiToken();
     const timeout = timeoutMs || getTimeoutMs();
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -440,6 +456,8 @@ const KSApp = (() => {
       clearTimeout(tm);
     }
   }
+
+  // ===================== СОСТОЯНИЕ СВЯЗИ И КЭШ =====================
 
   let syncState = getGasUrl() ? 'loading' : 'local';
   let lastSyncAt = 0;
@@ -556,6 +574,8 @@ const KSApp = (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, 4800);
   }
+
+  // ===================== ОФЛАЙН-БУФЕР / ОЧЕРЕДЬ (IndexedDB + localStorage, как в AVR) =====================
 
   let queue = [];
   let qBusy = false;
@@ -713,6 +733,7 @@ const KSApp = (() => {
       setSyncState('live');
       showToast(`Отправлено из буфера на сервер: ${op.label}.`);
       if (!queue.length) {
+        // Когда весь буфер разобран — обновляем свежий снимок с сервера
         syncNow(true);
       } else {
         setTimeout(qRun, 250);
@@ -802,6 +823,8 @@ const KSApp = (() => {
     }
   }
 
+  // ===================== СИНХРОНИЗАЦИЯ С СЕРВЕРОМ =====================
+
   async function syncNow(silent = false, force = false) {
     if (!getGasUrl()) {
       setSyncState('local');
@@ -868,11 +891,13 @@ const KSApp = (() => {
   }
 
   async function pingGas() {
-    if (!getGasUrl()) throw new Error('Адрес сервера не указан.');
+    if (!getGasUrl()) throw new Error('Адрес Google Apps Script не указан в config.js.');
     const res = await callGas('GET', 'ping');
     setSyncState('live');
     return res;
   }
+
+  // ===================== РЕКВИЗИТЫ И НАСТРОЙКИ КОМПАНИИ =====================
 
   async function getSettings() {
     return Object.assign({}, DEFAULT_SETTINGS, memCache.settings);
@@ -953,6 +978,7 @@ const KSApp = (() => {
       }
     });
 
+    // Блок полных банковских/юридических реквизитов на главной странице
     const reqBox = document.getElementById('companyRequisitesCard');
     if (reqBox) {
       const rows = [
@@ -994,6 +1020,7 @@ const KSApp = (() => {
       }
     }
 
+    // Мессенджеры (WhatsApp / Telegram)
     const msgWrap = document.getElementById('companyMessengersBox');
     if (msgWrap) {
       const links = [];
@@ -1018,6 +1045,8 @@ const KSApp = (() => {
       }
     }
   }
+
+  // ===================== ПОЛЬЗОВАТЕЛИ (АБОНЕНТЫ) =====================
 
   function getCurrentUser() {
     try {
@@ -1095,7 +1124,10 @@ const KSApp = (() => {
         const res = await callGas('POST', 'loginUser', { login: sendLogin, password: sendPass });
         setSyncState('live');
         if (res.isAdmin) {
-          const staff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+          const rawStaff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+          const staff = cfgLocal
+            ? Object.assign({}, rawStaff, { login: rawStaff.login || cfgLocal.login, name: rawStaff.name || cfgLocal.name, role: 'configurator' })
+            : rawStaff;
           setAdminSession({ login: staff.login, pass: sendPass, name: staff.name, role: staff.role });
           return { isAdmin: true, staff };
         }
@@ -1109,6 +1141,7 @@ const KSApp = (() => {
         if (!RETRYABLE_CODES.includes(err.code)) {
           throw err;
         }
+        // Если сервер недоступен — проверяем резервный вход администратора
         const offlineAdm = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
         if (offlineAdm) {
           setAdminSession({ login: offlineAdm.login, pass: sendPass, name: offlineAdm.name, role: offlineAdm.role });
@@ -1119,6 +1152,7 @@ const KSApp = (() => {
       }
     }
 
+    // Локальный режим
     const adm = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
     if (adm) {
       setAdminSession({ login: adm.login, pass: sendPass, name: adm.name, role: adm.role });
@@ -1202,24 +1236,37 @@ const KSApp = (() => {
     });
   }
 
+  // ===================== ДОСТУП СОТРУДНИКОВ (Access) =====================
+
   async function getAccessList() {
-    if (getGasUrl()) return memCache.accessList || [];
-    const localStaff = readLocal(KEYS.localStaff, []);
-    return [
-      { login: 'marysitacher', name: 'Администратор', role: 'admin', note: 'Главный администратор' },
-      ...localStaff.map(({ password, ...rest }) => rest)
-    ];
+    const raw = getGasUrl()
+      ? (memCache.accessList || [])
+      : [
+          { login: 'marysitacher', name: 'Администратор', role: 'admin', note: 'Главный администратор' },
+          ...(isConfigurator() ? [{ login: '357357357', name: 'Настройщик', role: 'configurator', note: 'Технический настройщик сайта (URL, токен, полный доступ)' }] : []),
+          ...readLocal(KEYS.localStaff, []).map(({ password, ...rest }) => rest)
+        ];
+    return raw
+      .map(s => isConfiguratorLogin(s.login) ? Object.assign({}, s, { role: 'configurator' }) : s)
+      .filter(s => isConfigurator() || (s.role !== 'configurator' && !isConfiguratorLogin(s.login)));
   }
 
   async function saveStaff(staffObj) {
+    const reqRole = String(staffObj.role || 'staff').toLowerCase();
+    const role = (reqRole === 'configurator' && isConfigurator())
+      ? 'configurator'
+      : (reqRole === 'admin' ? 'admin' : 'staff');
     const clean = {
       login: String(staffObj.login || '').trim(),
       password: String(staffObj.password || '').trim(),
       name: String(staffObj.name || '').trim() || String(staffObj.login || '').trim(),
-      role: staffObj.role === 'admin' ? 'admin' : 'staff',
+      role,
       note: String(staffObj.note || '').trim()
     };
     if (!clean.login) throw new Error('Укажите логин сотрудника.');
+    if (!isConfigurator() && isConfiguratorLogin(clean.login)) {
+      throw new Error('Недостаточно прав для изменения этой учётной записи.');
+    }
 
     if (!getGasUrl()) {
       const list = readLocal(KEYS.localStaff, []);
@@ -1248,6 +1295,9 @@ const KSApp = (() => {
   }
 
   async function deleteStaff(login) {
+    if (!isConfigurator() && isConfiguratorLogin(login)) {
+      throw new Error('Недостаточно прав для удаления этой учётной записи.');
+    }
     if (!getGasUrl()) {
       const list = readLocal(KEYS.localStaff, []).filter(x => x.login.toLowerCase() !== String(login).toLowerCase());
       writeLocal(KEYS.localStaff, list);
@@ -1265,6 +1315,8 @@ const KSApp = (() => {
     }
     return out;
   }
+
+  // ===================== ЗАЯВКИ =====================
 
   async function getRequests() {
     if (getGasUrl()) return memCache.requests || [];
@@ -1344,6 +1396,8 @@ const KSApp = (() => {
       requiresAdmin: true
     });
   }
+
+  // ===================== ОТЗЫВЫ И ОТВЕТЫ АДМИНИСТРАТОРА =====================
 
   async function getReviews(includeHidden = false) {
     const list = getGasUrl() ? (memCache.reviews || []) : readLocal(KEYS.localReviews, DEFAULT_REVIEWS);
@@ -1429,6 +1483,8 @@ const KSApp = (() => {
     });
   }
 
+  // ===================== ТОЧКИ 3D-КАРТЫ =====================
+
   async function getMapPoints() {
     if (getGasUrl()) {
       return memCache.mapPoints && memCache.mapPoints.length ? memCache.mapPoints : DEFAULT_MAP_POINTS;
@@ -1490,7 +1546,10 @@ const KSApp = (() => {
     });
   }
 
+  // ===================== UI ИНДИКАТОРЫ СВЯЗИ И БУФЕРА (как в AVR) =====================
+
   function ensureSyncDom() {
+    // 1. Встраиваем индикатор связи и чип буфера в шапку сайта (видны ТОЛЬКО после входа администратора / настройщика)
     const actions = document.querySelector('.header-actions');
     if (actions && !document.getElementById('ksSyncGroup')) {
       const group = document.createElement('div');
@@ -1521,6 +1580,7 @@ const KSApp = (() => {
       document.getElementById('ksQueueChip').addEventListener('click', openQueueModal);
     }
 
+    // 2. Модальное окно просмотра и управления буфером отправки
     if (!document.getElementById('ksQueueModal')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `
@@ -1652,6 +1712,8 @@ const KSApp = (() => {
       }
     }
   }
+
+  // ===================== НАВИГАЦИЯ И ОКНО АВТОРИЗАЦИИ / КАБИНЕТА =====================
 
   function initNavigation() {
     const toggle = document.getElementById('menuToggle');
@@ -1963,6 +2025,8 @@ const KSApp = (() => {
     return { openAuthModal, openProfileModal };
   }
 
+  // ===================== АВТОЗАПУСК И ФОНОВАЯ СИНХРОНИЗАЦИЯ =====================
+
   loadCachesFromDisk();
 
   window.addEventListener('online', () => {
@@ -1996,6 +2060,7 @@ const KSApp = (() => {
     }
   }, 30000);
 
+  // Запускаем чтение очереди из IndexedDB и первичную синхронизацию после загрузки DOM
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       qInit();
