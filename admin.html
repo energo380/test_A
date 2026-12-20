@@ -6,27 +6,39 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Панель управления — Комплексные сети</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <style>
     body { background: var(--surface-alt); }
-    .admin-wrap { padding: 36px 0 72px; }
-    .admin-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); margin-bottom: 22px; }
-    .login-card { max-width: 440px; margin: 60px auto; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
-    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 0.92rem; cursor: pointer; color: var(--text-muted); }
+    .admin-wrap { padding: 32px 0 72px; }
+    .admin-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .login-card { max-width: 440px; margin: 56px auto; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--text-muted); transition: all 0.15s ease; }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
     .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .item-row { border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; background: #f8fafc; display: grid; gap: 12px; }
+    .item-row.is-hidden { background: #fefce8; border-color: #fde68a; }
     .item-row-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .item-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .gas-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .gas-bar .field { flex: 1; min-width: 260px; }
+    .gas-bar .field { flex: 1; min-width: 240px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
-    th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
+    .reply-box-admin { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-pill { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    .filter-pill.active { background: #e0f2fe; border-color: var(--primary); color: var(--primary-dark); }
+    .staff-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #bae6fd; font-size: 0.8rem; font-weight: 600; }
+    details.test-override { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+    details.test-override summary { cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--primary-dark); }
+    .sub-heading { font-size: 0.92rem; font-weight: 700; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.05em; margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .meta-line { font-size: 0.86rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .meta-line a { color: var(--primary-dark); font-weight: 600; }
     @media (max-width: 760px) { .grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -42,8 +54,8 @@
           </svg>
         </div>
         <div class="logo-text">
-          <strong>Комплексные сети</strong>
-          <span>Панель управления</span>
+          <strong data-ks-text="companyName">Комплексные сети</strong>
+          <span>Панель администратора</span>
         </div>
       </a>
 
@@ -54,7 +66,8 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-outline-light btn-sm" id="adminLogoutBtn" style="display:none;">Выйти на сайт</button>
+        <span class="staff-badge" id="staffBadge" style="display:none;"></span>
+        <button type="button" class="btn btn-outline-light btn-sm" id="adminLogoutBtn" style="display:none;">Выйти</button>
         <button class="menu-toggle" id="menuToggle" aria-label="Меню">☰</button>
       </div>
     </div>
@@ -63,9 +76,9 @@
   <main class="admin-wrap">
     <div class="container">
       <div class="admin-card login-card" id="adminLoginBox">
-        <h2 style="margin-bottom:8px;">Авторизация</h2>
+        <h2 style="margin-bottom:8px;">Вход администратора</h2>
         <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;">
-          Для доступа к разделу введите учётные данные или выполните вход через форму «Войти / Регистрация» на главной странице.
+          Введите логин и пароль администратора или сотрудника компании (также можно войти через кнопку «Войти / Регистрация» на главной странице).
         </p>
         <form id="adminLoginForm" style="display:grid;gap:14px;">
           <div class="field">
@@ -76,54 +89,239 @@
             <label for="adminPassInput">Пароль</label>
             <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Введите пароль" required />
           </div>
-          <button type="submit" class="btn btn-primary">Войти</button>
-          <a href="index.html" class="btn btn-outline">← Вернуться на главную</a>
+          <button type="submit" class="btn btn-primary" id="adminLoginBtn">Войти в панель управления</button>
+          <a href="index.html" class="btn btn-outline">← Вернуться на сайт</a>
           <div class="alert alert-error" id="adminLoginErr"></div>
         </form>
       </div>
 
       <div id="adminDashboard" style="display:none;">
         <div class="admin-card">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
             <div>
-              <h3>Подключение Google Таблицы (Google Sheets)</h3>
-              <p style="font-size:0.88rem;color:var(--text-muted);">
-                Вставьте URL веб-приложения Google Apps Script (инструкция — в файле <code>GOOGLE_SHEETS_SETUP.md</code> в репозитории). Пока поле пустое, данные сохраняются локально в браузере.
-              </p>
+              <h3 style="margin-bottom:4px;">Связь с Google Таблицей и буфер обмена</h3>
+              <p id="connSourceText" style="font-size:0.86rem;color:var(--text-muted);"></p>
             </div>
-            <span class="pill-status pill-blue" id="storageBadge">Локальный режим</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="pill-status pill-blue" id="storageBadge">Проверка…</span>
+              <button type="button" class="btn btn-outline btn-sm" id="pingGasBtn">Проверить связь</button>
+              <button type="button" class="btn btn-primary btn-sm" id="refreshAllBtn">Обновить из таблицы</button>
+              <button type="button" class="btn btn-outline btn-sm" id="openBufferBtn">Буфер (<span id="bufCount">0</span>)</button>
+            </div>
           </div>
 
-          <div class="gas-bar">
-            <div class="field">
-              <label for="gasUrlInput">URL Google Apps Script Web App</label>
-              <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-            </div>
-            <button type="button" class="btn btn-primary" id="saveGasBtn">Сохранить URL</button>
-            <button type="button" class="btn btn-outline" id="pingGasBtn">Проверить связь</button>
-            <button type="button" class="btn btn-outline" id="refreshAllBtn">Обновить данные</button>
-          </div>
           <div class="alert" id="gasAlert" style="margin-top:12px;"></div>
+
+          <details class="test-override">
+            <summary>Подключение: config.js или быстрый тест URL и токена в этом браузере</summary>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin:8px 0 12px;">
+              Для всех посетителей сайта адрес скрипта и токен хранятся в отдельном файле <code>config.js</code> на GitHub (инструкция — в <code>GOOGLE_SHEETS_SETUP.md</code>). Ниже можно временно указать URL и токен для быстрой проверки на этом устройстве.
+            </p>
+            <div class="gas-bar">
+              <div class="field">
+                <label for="gasUrlInput">URL Google Apps Script (/exec)</label>
+                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="field">
+                <label for="gasTokenInput">Секретный API_TOKEN</label>
+                <input type="text" id="gasTokenInput" placeholder="ks_..." />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="saveGasBtn">Применить локально</button>
+              <button type="button" class="btn btn-outline btn-sm" id="clearGasOverrideBtn">Брать из config.js</button>
+            </div>
+          </details>
         </div>
 
         <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="requests">Заявки (<span id="cntReq">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="reviews">Отзывы (<span id="cntRev">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="map" id="tabMapBtn">Точки 3D-карты (<span id="cntMap">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="users">Абоненты (<span id="cntUsr">0</span>)</button>
+          <button type="button" class="tab-btn active" data-tab="company" id="tabCompanyBtn">Реквизиты и контакты</button>
+          <button type="button" class="tab-btn" data-tab="requests">Заявки (<span id="cntReq">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="reviews">Отзывы и ответы (<span id="cntRev">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="users">Регистрации (<span id="cntUsr">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="map" id="tabMapBtn">3D-карта (<span id="cntMap">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="access" id="tabAccessBtn" style="display:none;">Доступ сотрудников (<span id="cntStaff">0</span>)</button>
         </div>
 
-        <section class="tab-panel active" id="panel-requests">
+        <section class="tab-panel active" id="panel-company">
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Управление заявками (редактирование текста, статуса и даты/времени)</h3>
+            <h3 style="margin-bottom:6px;">Реквизиты, телефоны и контакты компании</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+              Все введённые данные сохраняются в Google Таблицу (лист <code>Settings</code>) и автоматически актуализируются на главной странице и в шапке/подвале сайта. Пустые необязательные поля на сайте скрываются.
+            </p>
+            <form id="companySettingsForm" style="display:grid;gap:14px;">
+              <div class="sub-heading">Основные контакты</div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="setCompanyName">Название компании *</label>
+                  <input type="text" id="setCompanyName" required placeholder="ООО «Комплексные сети»" />
+                </div>
+                <div class="field">
+                  <label for="setCompanyTagline">Подзаголовок в шапке сайта</label>
+                  <input type="text" id="setCompanyTagline" placeholder="Водоподготовка и оборудование" />
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="setPhone">Основной телефон *</label>
+                  <input type="text" id="setPhone" required placeholder="+7 (383) 000-00-00" />
+                </div>
+                <div class="field">
+                  <label for="setPhone2">Дополнительный телефон</label>
+                  <input type="text" id="setPhone2" placeholder="+7 (913) 000-00-00" />
+                </div>
+                <div class="field">
+                  <label for="setEmail">Электронная почта</label>
+                  <input type="email" id="setEmail" placeholder="info@kseti.ru" />
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="setWorkHours">Режим работы</label>
+                  <input type="text" id="setWorkHours" placeholder="Пн–Пт: 09:00 – 18:00" />
+                </div>
+                <div class="field">
+                  <label for="setWhatsapp">WhatsApp (номер или ссылка)</label>
+                  <input type="text" id="setWhatsapp" placeholder="+79130000000" />
+                </div>
+                <div class="field">
+                  <label for="setTelegram">Telegram (@ник или ссылка)</label>
+                  <input type="text" id="setTelegram" placeholder="@kseti_ru" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="setAddress">Фактический адрес офиса / склада</label>
+                <input type="text" id="setAddress" placeholder="г. Новосибирск, ул. ..., д. ..." />
+              </div>
+
+              <div class="sub-heading">Юридические и банковские реквизиты</div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="setInn">ИНН</label>
+                  <input type="text" id="setInn" placeholder="5400000000" />
+                </div>
+                <div class="field">
+                  <label for="setKpp">КПП</label>
+                  <input type="text" id="setKpp" placeholder="540001001" />
+                </div>
+                <div class="field">
+                  <label for="setOgrn">ОГРН / ОГРНИП</label>
+                  <input type="text" id="setOgrn" placeholder="1155400000000" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="setLegalAddress">Юридический адрес</label>
+                <input type="text" id="setLegalAddress" placeholder="630000, г. Новосибирск, ул. ..." />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="setBankName">Наименование банка</label>
+                  <input type="text" id="setBankName" placeholder="ПАО Сбербанк / АО «Альфа-Банк»" />
+                </div>
+                <div class="field">
+                  <label for="setBik">БИК</label>
+                  <input type="text" id="setBik" placeholder="045004641" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="setRs">Расчётный счёт (р/с)</label>
+                  <input type="text" id="setRs" placeholder="40702810..." />
+                </div>
+                <div class="field">
+                  <label for="setKs">Корреспондентский счёт (к/с)</label>
+                  <input type="text" id="setKs" placeholder="30101810..." />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="setDirector">Руководитель / контактное лицо</label>
+                  <input type="text" id="setDirector" placeholder="Директор Иванов И. И." />
+                </div>
+                <div class="field">
+                  <label for="setFooterText">Подпись в подвале сайта</label>
+                  <input type="text" id="setFooterText" placeholder="© 2026 ООО «Комплексные сети»..." />
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">
+                <button type="submit" class="btn btn-accent" id="saveSettingsBtn">Сохранить реквизиты и обновить сайт</button>
+                <a href="index.html#contacts" target="_blank" class="btn btn-outline">Посмотреть на сайте ↗</a>
+              </div>
+              <div class="alert" id="settingsAlert"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-requests">
+          <div class="admin-card">
+            <h3 style="margin-bottom:8px;">Заявки посетителей с сайта</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+              Здесь видны все обращения клиентов, их контакты, реквизиты и подобранная конфигурация. Меняйте статус и добавляйте внутренние заметки по обработке.
+            </p>
+            <div class="filter-pills" id="reqFilterBar">
+              <button type="button" class="filter-pill active" data-status="all">Все</button>
+              <button type="button" class="filter-pill" data-status="Новая">Новые</button>
+              <button type="button" class="filter-pill" data-status="В работе">В работе</button>
+              <button type="button" class="filter-pill" data-status="Выполнена">Выполненные</button>
+              <button type="button" class="filter-pill" data-status="Архив">Архив</button>
+            </div>
             <div id="requestsAdminList"></div>
           </div>
         </section>
 
         <section class="tab-panel" id="panel-reviews">
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Управление отзывами (корректировка текста, оценки, публикации и даты/времени)</h3>
+            <h3 style="margin-bottom:6px;">Модерация отзывов и ответы компании</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+              Вы можете написать официальный ответ на любой отзыв (он сохраняется в Google Таблице и отображается на сайте под отзывом клиента), отредактировать текст (например, убрать ненормативную лексику), скрыть или удалить отзыв.
+            </p>
+
+            <details style="margin-bottom:18px;border:1px solid var(--border);border-radius:12px;padding:14px;background:#f8fafc;">
+              <summary style="cursor:pointer;font-weight:700;color:var(--primary-dark);">+ Добавить отзыв вручную (от имени клиента или компании)</summary>
+              <form id="adminAddReviewForm" style="display:grid;gap:12px;margin-top:14px;">
+                <div class="grid-3">
+                  <div class="field"><label for="newRevFio">Автор (ФИО) *</label><input type="text" id="newRevFio" required placeholder="Петров Пётр Петрович" /></div>
+                  <div class="field"><label for="newRevCompany">Компания *</label><input type="text" id="newRevCompany" required placeholder="ООО «АвтоСервис»" /></div>
+                  <div class="field"><label for="newRevRating">Оценка (1–5)</label><input type="number" id="newRevRating" min="1" max="5" value="5" /></div>
+                </div>
+                <div class="field"><label for="newRevText">Текст отзыва *</label><textarea id="newRevText" rows="3" required placeholder="Текст отзыва..."></textarea></div>
+                <div class="field"><label for="newRevReply">Ответ компании (необязательно)</label><textarea id="newRevReply" rows="2" placeholder="Официальный ответ компании..."></textarea></div>
+                <div><button type="submit" class="btn btn-primary btn-sm">Опубликовать в таблицу</button></div>
+              </form>
+            </details>
+
             <div id="reviewsAdminList"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-users">
+          <div class="admin-card">
+            <h3 style="margin-bottom:6px;">Зарегистрированные клиенты (абоненты)</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+              Все посетители, создавшие учётную запись на сайте (хранятся на листе <code>Users</code> в Google Таблице).
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Логин</th>
+                    <th>ФИО / Компания</th>
+                    <th>Контакты</th>
+                    <th>Реквизиты клиента</th>
+                    <th>Регистрация</th>
+                    <th>Заявок / Отз.</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -221,15 +419,38 @@
           </div>
         </section>
 
-        <section class="tab-panel" id="panel-users">
+        <section class="tab-panel" id="panel-access">
           <div class="admin-card">
-            <h3 style="margin-bottom:14px;">Зарегистрированные абоненты</h3>
+            <h3 style="margin-bottom:6px;">Сотрудники с доступом к панели (лист Access)</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">
+              Вы можете выдать отдельный логин и пароль сотрудникам компании, чтобы они могли обрабатывать заявки и писать ответы на отзывы от имени компании. Роль <strong>staff</strong> — заявки, отзывы и карта; роль <strong>admin</strong> — полный доступ (включая реквизиты и сотрудников).
+            </p>
+            <form id="staffForm" style="display:grid;gap:12px;margin-bottom:20px;">
+              <div class="grid-3">
+                <div class="field"><label for="stLogin">Логин *</label><input type="text" id="stLogin" required placeholder="manager1" /></div>
+                <div class="field"><label for="stPass">Пароль (для нового — обязателен)</label><input type="text" id="stPass" placeholder="Придумайте пароль" /></div>
+                <div class="field">
+                  <label for="stRole">Роль</label>
+                  <select id="stRole">
+                    <option value="staff">Сотрудник (заявки, отзывы, карта)</option>
+                    <option value="admin">Главный администратор (всё)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="stName">Отображаемое имя (подпись в ответах на отзывы) *</label><input type="text" id="stName" required placeholder="Менеджер ООО «Комплексные сети»" /></div>
+                <div class="field"><label for="stNote">Примечание</label><input type="text" id="stNote" placeholder="Отдел продаж" /></div>
+              </div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Добавить / обновить сотрудника</button></div>
+              <div class="alert" id="staffAlert"></div>
+            </form>
+
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Логин</th><th>ФИО</th><th>Компания</th><th>Телефон</th><th>Дата регистрации</th></tr>
+                  <tr><th>Логин</th><th>Имя (подпись)</th><th>Роль</th><th>Примечание</th><th>Действия</th></tr>
                 </thead>
-                <tbody id="usersTableBody"></tbody>
+                <tbody id="staffTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -238,37 +459,69 @@
     </div>
   </main>
 
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=1"></script>
+  <script src="app.js?v=3"></script>
   <script>
     KSApp.initNavigation();
 
     const loginBox = document.getElementById('adminLoginBox');
     const dashboard = document.getElementById('adminDashboard');
     const logoutBtn = document.getElementById('adminLogoutBtn');
+    const staffBadge = document.getElementById('staffBadge');
 
-    function showAlert(el, type, msg) { el.className = `alert alert-${type} show`; el.textContent = msg; }
+    let cachedSettings = {}, cachedRequests = [], cachedReviews = [], cachedPoints = [], cachedUsers = [], cachedStaff = [];
+    let reqStatusFilter = 'all';
+
+    function showAlert(el, type, msg) {
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+    }
 
     function checkAdmin() {
-      const ok = KSApp.isAdminAuthenticated();
+      const session = KSApp.getAdminSession();
+      const ok = !!session;
       loginBox.style.display = ok ? 'none' : 'block';
       dashboard.style.display = ok ? 'block' : 'none';
       logoutBtn.style.display = ok ? 'inline-flex' : 'none';
-      if (ok) initDashboard();
+      staffBadge.style.display = ok ? 'inline-flex' : 'none';
+      if (ok) {
+        const isMainAdmin = session.role === 'admin';
+        staffBadge.textContent = `${session.name || session.login} (${isMainAdmin ? 'Админ' : 'Сотрудник'})`;
+        document.getElementById('tabAccessBtn').style.display = isMainAdmin ? '' : 'none';
+        document.getElementById('tabCompanyBtn').style.display = isMainAdmin ? '' : 'none';
+        if (!isMainAdmin && document.getElementById('panel-company').classList.contains('active')) {
+          activateTab('requests');
+        }
+        initDashboard();
+      }
     }
 
-    document.getElementById('adminLoginForm').addEventListener('submit', e => {
+    document.getElementById('adminLoginForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const login = document.getElementById('adminLoginInput').value;
-      const pass = document.getElementById('adminPassInput').value;
-      if (KSApp.verifyAdminCredentials(login, pass)) {
-        KSApp.setAdminAuthenticated(true);
+      const btn = document.getElementById('adminLoginBtn');
+      const errEl = document.getElementById('adminLoginErr');
+      errEl.className = 'alert alert-error';
+      btn.disabled = true;
+      btn.textContent = 'Проверка доступа…';
+      try {
+        await KSApp.loginAdmin(
+          document.getElementById('adminLoginInput').value,
+          document.getElementById('adminPassInput').value
+        );
+        document.getElementById('adminLoginForm').reset();
         checkAdmin();
-      } else {
-        showAlert(document.getElementById('adminLoginErr'), 'error', 'Неверный логин или пароль.');
+      } catch (err) {
+        showAlert(errEl, 'error', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти в панель управления';
       }
     });
 
-    logoutBtn.addEventListener('click', () => { KSApp.logoutAdmin(); window.location.href = 'index.html'; });
+    logoutBtn.addEventListener('click', () => {
+      KSApp.logoutAdmin();
+      window.location.href = 'index.html';
+    });
 
     function activateTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -276,80 +529,198 @@
     }
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
 
-    function updateStorageBadge() {
+    function updateConnectionBanner() {
+      const st = KSApp.getSyncStatus();
       const url = KSApp.getGasUrl();
+      const tok = KSApp.getApiToken();
       document.getElementById('gasUrlInput').value = url;
+      document.getElementById('gasTokenInput').value = tok;
+      document.getElementById('bufCount').textContent = st.queueCount;
+
       const badge = document.getElementById('storageBadge');
-      if (url) { badge.textContent = 'Подключено к Google Sheets'; badge.className = 'pill-status pill-green'; }
-      else { badge.textContent = 'Локальный режим'; badge.className = 'pill-status pill-blue'; }
+      const src = document.getElementById('connSourceText');
+      if (!url) {
+        badge.textContent = 'Локальный режим';
+        badge.className = 'pill-status pill-blue';
+        src.textContent = 'SCRIPT_URL не указан в config.js — данные сохраняются только в браузере.';
+      } else if (st.state === 'error') {
+        badge.textContent = 'Нет связи · работает буфер';
+        badge.className = 'pill-status pill-red';
+        src.textContent = `Ошибка связи: ${st.error || 'сервер недоступен'}. Изменения сохраняются в буфер и отправятся автоматически.`;
+      } else if (st.state === 'live') {
+        badge.textContent = 'Google Таблица: на связи';
+        badge.className = 'pill-status pill-green';
+        src.textContent = KSApp.isUsingLocalOverride()
+          ? 'Источник: локальный тест в браузере (не забудьте внести URL и токен в config.js на GitHub).'
+          : `Источник: config.js • Токен: ${tok ? 'задан' : 'не указан'}.`;
+      } else {
+        badge.textContent = 'Синхронизация…';
+        badge.className = 'pill-status pill-yellow';
+        src.textContent = 'Обновляем данные из Google Таблицы…';
+      }
     }
 
-    document.getElementById('saveGasBtn').addEventListener('click', () => {
-      KSApp.setGasUrl(document.getElementById('gasUrlInput').value);
-      updateStorageBadge();
-      showAlert(document.getElementById('gasAlert'), 'success', 'URL сохранён. Нажмите «Проверить связь» или «Обновить данные».');
-      loadAllData();
+    window.addEventListener('ks:sync-changed', updateConnectionBanner);
+    window.addEventListener('ks:data-updated', () => {
+      if (KSApp.isAdminAuthenticated()) renderAllPanelsFromCache();
+    });
+
+    document.getElementById('openBufferBtn').addEventListener('click', () => KSApp.openQueueModal());
+
+    document.getElementById('saveGasBtn').addEventListener('click', async () => {
+      KSApp.setGasConfigOverride(
+        document.getElementById('gasUrlInput').value,
+        document.getElementById('gasTokenInput').value
+      );
+      updateConnectionBanner();
+      showAlert(document.getElementById('gasAlert'), 'info', 'Локальные настройки применены. Проверяем связь…');
+      await KSApp.syncNow(false, true);
+      await renderAllPanelsFromCache();
+    });
+
+    document.getElementById('clearGasOverrideBtn').addEventListener('click', async () => {
+      KSApp.clearGasConfigOverride();
+      updateConnectionBanner();
+      showAlert(document.getElementById('gasAlert'), 'info', 'Используются настройки из config.js.');
+      await KSApp.syncNow(false, true);
+      await renderAllPanelsFromCache();
     });
 
     document.getElementById('pingGasBtn').addEventListener('click', async () => {
       const alertEl = document.getElementById('gasAlert');
-      try { const res = await KSApp.pingGas(); showAlert(alertEl, 'success', `Связь с Google Таблицей установлена! (${res.spreadsheet || 'OK'})`); }
-      catch (err) { showAlert(alertEl, 'error', err.message); }
-    });
-
-    document.getElementById('refreshAllBtn').addEventListener('click', () => loadAllData());
-
-    document.getElementById('ptPreset').addEventListener('change', e => {
-      if (!e.target.value) return;
-      const parts = e.target.value.split(',');
-      document.getElementById('ptLat').value = parts[0];
-      document.getElementById('ptLon').value = parts[1];
-      document.getElementById('ptLocation').value = parts.slice(2).join(',');
-    });
-
-    document.getElementById('resetPointBtn').addEventListener('click', () => { document.getElementById('mapPointForm').reset(); document.getElementById('ptId').value = ''; });
-
-    document.getElementById('mapPointForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const alertEl = document.getElementById('mapAlert');
       try {
-        await KSApp.saveMapPoint({
-          id: document.getElementById('ptId').value || undefined,
-          type: document.getElementById('ptType').value,
-          title: document.getElementById('ptTitle').value,
-          location: document.getElementById('ptLocation').value,
-          lat: document.getElementById('ptLat').value,
-          lon: document.getElementById('ptLon').value,
-          year: document.getElementById('ptYear').value,
-          description: document.getElementById('ptDesc').value
-        });
-        document.getElementById('mapPointForm').reset(); document.getElementById('ptId').value = '';
-        showAlert(alertEl, 'success', 'Точка сохранена и отобразится на 3D-карте!');
-        loadMapPoints();
-      } catch (err) { showAlert(alertEl, 'error', err.message); }
+        const res = await KSApp.pingGas();
+        showAlert(alertEl, 'success', `Связь с Google Таблицей установлена! Таблица: «${res.spreadsheet || 'OK'}» (API v${res.api || 1}).`);
+      } catch (err) {
+        showAlert(alertEl, 'error', err.message);
+      }
+      updateConnectionBanner();
     });
 
-    let cachedRequests = [], cachedReviews = [], cachedPoints = [];
+    document.getElementById('refreshAllBtn').addEventListener('click', async () => {
+      const alertEl = document.getElementById('gasAlert');
+      await KSApp.syncNow(false, true);
+      await renderAllPanelsFromCache();
+      const st = KSApp.getSyncStatus();
+      if (st.state === 'live') showAlert(alertEl, 'success', 'Все разделы обновлены из Google Таблицы.');
+      else if (st.state === 'error') showAlert(alertEl, 'error', st.error || 'Нет связи с сервером.');
+    });
 
-    async function loadRequests() {
-      cachedRequests = await KSApp.getRequests();
+    function fillSettingsForm(s) {
+      const map = {
+        setCompanyName: 'companyName',
+        setCompanyTagline: 'companyTagline',
+        setPhone: 'phone',
+        setPhone2: 'phone2',
+        setEmail: 'email',
+        setWorkHours: 'workHours',
+        setAddress: 'address',
+        setLegalAddress: 'legalAddress',
+        setInn: 'inn',
+        setKpp: 'kpp',
+        setOgrn: 'ogrn',
+        setBankName: 'bankName',
+        setBik: 'bik',
+        setRs: 'rs',
+        setKs: 'ks',
+        setDirector: 'director',
+        setWhatsapp: 'whatsapp',
+        setTelegram: 'telegram',
+        setFooterText: 'footerText'
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = s[key] || '';
+      });
+    }
+
+    document.getElementById('companySettingsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const alertEl = document.getElementById('settingsAlert');
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      try {
+        const payload = {
+          companyName: document.getElementById('setCompanyName').value.trim(),
+          companyTagline: document.getElementById('setCompanyTagline').value.trim(),
+          phone: document.getElementById('setPhone').value.trim(),
+          phone2: document.getElementById('setPhone2').value.trim(),
+          email: document.getElementById('setEmail').value.trim(),
+          workHours: document.getElementById('setWorkHours').value.trim(),
+          address: document.getElementById('setAddress').value.trim(),
+          legalAddress: document.getElementById('setLegalAddress').value.trim(),
+          inn: document.getElementById('setInn').value.trim(),
+          kpp: document.getElementById('setKpp').value.trim(),
+          ogrn: document.getElementById('setOgrn').value.trim(),
+          bankName: document.getElementById('setBankName').value.trim(),
+          bik: document.getElementById('setBik').value.trim(),
+          rs: document.getElementById('setRs').value.trim(),
+          ks: document.getElementById('setKs').value.trim(),
+          director: document.getElementById('setDirector').value.trim(),
+          whatsapp: document.getElementById('setWhatsapp').value.trim(),
+          telegram: document.getElementById('setTelegram').value.trim(),
+          footerText: document.getElementById('setFooterText').value.trim()
+        };
+        const res = await KSApp.saveSettings(payload);
+        if (res.queued) {
+          showAlert(alertEl, 'warn', 'Нет связи с Google Таблицей: реквизиты сохранены в буфере браузера и отправятся автоматически при появлении связи.');
+        } else if (res.local) {
+          showAlert(alertEl, 'info', 'Реквизиты сохранены локально в браузере (подключите Google Таблицу в config.js, чтобы изменения видели все посетители).');
+        } else {
+          showAlert(alertEl, 'success', 'Реквизиты и телефоны компании сохранены в Google Таблице и уже актуализированы на сайте!');
+        }
+      } catch (err) {
+        showAlert(alertEl, 'error', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('#reqFilterBar .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#reqFilterBar .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        reqStatusFilter = btn.dataset.status;
+        renderRequests();
+      });
+    });
+
+    function renderRequests() {
       document.getElementById('cntReq').textContent = cachedRequests.length;
       const box = document.getElementById('requestsAdminList');
-      if (!cachedRequests.length) { box.innerHTML = '<p style="color:var(--text-muted);">Заявок пока нет. Оставьте тестовую заявку на главной странице.</p>'; return; }
-      box.innerHTML = cachedRequests.map(r => `
+      const filtered = reqStatusFilter === 'all'
+        ? cachedRequests
+        : cachedRequests.filter(r => (r.status || 'Новая') === reqStatusFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = '<p style="color:var(--text-muted);">Заявок с выбранным статусом пока нет.</p>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(r => `
         <div class="item-row" data-id="${KSApp.escapeHtml(r.id)}">
           <div class="item-row-head">
-            <div><strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone)} • логин: <code>${KSApp.escapeHtml(r.login)}</code></div>
+            <div>
+              <strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)})
+              <div class="meta-line" style="margin-top:4px;">
+                <a href="tel:${KSApp.escapeHtml(String(r.phone || '').replace(/[^\d+]/g, ''))}">${KSApp.escapeHtml(r.phone || '')}</a>
+                ${r.email ? `<span>• <a href="mailto:${KSApp.escapeHtml(r.email)}">${KSApp.escapeHtml(r.email)}</a></span>` : ''}
+                <span>• логин: <code>${KSApp.escapeHtml(r.login || '')}</code></span>
+              </div>
+            </div>
             <div class="item-actions">
               <button type="button" class="btn btn-success btn-sm" onclick="saveReq('${KSApp.escapeHtml(r.id)}')">Сохранить</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="delReq('${KSApp.escapeHtml(r.id)}')">Удалить</button>
             </div>
           </div>
+          ${r.requisites ? `<div style="font-size:0.84rem;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;"><strong>Реквизиты клиента:</strong> ${KSApp.escapeHtml(r.requisites)}</div>` : ''}
+          ${r.configSummary ? `<div style="font-size:0.84rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;"><strong>Подобранная конфигурация:</strong> ${KSApp.escapeHtml(r.configSummary)}</div>` : ''}
           <div class="form-row">
-            <div class="field"><label>Дата и время (корректируется админом)</label><input type="text" class="req-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
-            <div class="field"><label>Статус</label><select class="req-status">${['Новая', 'В работе', 'Выполнена', 'Архив'].map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            <div class="field"><label>Дата и время</label><input type="text" class="req-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
+            <div class="field"><label>Статус обработки</label><select class="req-status">${['Новая', 'В работе', 'Выполнена', 'Архив'].map(s => `<option value="${s}" ${(r.status || 'Новая') === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           </div>
-          <div class="field"><label>Текст заявки</label><textarea rows="3" class="req-msg">${KSApp.escapeHtml(r.message)}</textarea></div>
+          <div class="field"><label>Текст заявки клиента</label><textarea rows="2" class="req-msg">${KSApp.escapeHtml(r.message)}</textarea></div>
+          <div class="field"><label>Заметка администратора (для внутреннего учёта)</label><textarea rows="2" class="req-note" placeholder="Например: перезвонили, отправили КП на почту...">${KSApp.escapeHtml(r.adminNote || '')}</textarea></div>
         </div>
       `).join('');
     }
@@ -358,33 +729,120 @@
       const row = document.querySelector(`#requestsAdminList .item-row[data-id="${id}"]`);
       const orig = cachedRequests.find(r => r.id === id);
       if (!row || !orig) return;
-      await KSApp.updateRequest({ ...orig, createdAt: row.querySelector('.req-date').value.trim(), status: row.querySelector('.req-status').value, message: row.querySelector('.req-msg').value.trim() });
-      alert('Заявка обновлена!'); loadRequests();
+      try {
+        const res = await KSApp.updateRequest({
+          ...orig,
+          createdAt: row.querySelector('.req-date').value.trim(),
+          status: row.querySelector('.req-status').value,
+          message: row.querySelector('.req-msg').value.trim(),
+          adminNote: row.querySelector('.req-note').value.trim()
+        });
+        KSApp.showToast(res.queued ? 'Правка заявки сохранена в буфер отправки.' : 'Заявка обновлена!');
+        cachedRequests = await KSApp.getRequests();
+        renderRequests();
+      } catch (err) {
+        alert(err.message);
+      }
     };
-    window.delReq = async id => { if (!confirm('Удалить эту заявку?')) return; await KSApp.deleteRequest(id); loadRequests(); };
 
-    async function loadReviews() {
-      cachedReviews = await KSApp.getReviews(true);
+    window.delReq = async id => {
+      if (!confirm('Удалить эту заявку?')) return;
+      try {
+        await KSApp.deleteRequest(id);
+        cachedRequests = await KSApp.getRequests();
+        renderRequests();
+        KSApp.showToast('Заявка удалена.');
+      } catch (err) { alert(err.message); }
+    };
+
+    document.getElementById('adminAddReviewForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const session = KSApp.getAdminSession();
+      const reply = document.getElementById('newRevReply').value.trim();
+      const item = {
+        id: 'rev-' + Date.now().toString(36),
+        createdAt: KSApp.formatNow(),
+        login: session ? session.login : 'admin',
+        fio: document.getElementById('newRevFio').value.trim(),
+        company: document.getElementById('newRevCompany').value.trim(),
+        phone: '',
+        rating: Number(document.getElementById('newRevRating').value) || 5,
+        text: document.getElementById('newRevText').value.trim(),
+        published: true,
+        adminReply: reply,
+        adminReplyAuthor: reply ? (session?.name || cachedSettings.companyName || 'Администратор') : '',
+        adminReplyAt: reply ? KSApp.formatNow() : ''
+      };
+      try {
+        const res = await KSApp.updateReview(item);
+        document.getElementById('adminAddReviewForm').reset();
+        document.getElementById('newRevRating').value = '5';
+        cachedReviews = await KSApp.getReviews(true);
+        renderReviews();
+        KSApp.showToast(res.queued ? 'Отзыв сохранён в буфер отправки.' : 'Отзыв добавлен в Google Таблицу!');
+      } catch (err) { alert(err.message); }
+    });
+
+    function renderReviews() {
       document.getElementById('cntRev').textContent = cachedReviews.length;
       const box = document.getElementById('reviewsAdminList');
-      if (!cachedReviews.length) { box.innerHTML = '<p style="color:var(--text-muted);">Отзывов пока нет.</p>'; return; }
+      if (!cachedReviews.length) {
+        box.innerHTML = '<p style="color:var(--text-muted);">Отзывов пока нет.</p>';
+        return;
+      }
+      const session = KSApp.getAdminSession();
+      const defaultAuthor = (session && session.name) ? session.name : (cachedSettings.companyName || 'Администратор');
+
       box.innerHTML = cachedReviews.map(r => {
         const isPub = r.published !== false && r.published !== 'false';
+        const hasReply = !!String(r.adminReply || '').trim();
         return `
-          <div class="item-row" data-id="${KSApp.escapeHtml(r.id)}">
+          <div class="item-row ${isPub ? '' : 'is-hidden'}" data-id="${KSApp.escapeHtml(r.id)}">
             <div class="item-row-head">
-              <div><strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)}) • ${KSApp.escapeHtml(r.phone || '')}</div>
+              <div>
+                <strong>${KSApp.escapeHtml(r.fio)}</strong> (${KSApp.escapeHtml(r.company)})
+                <span class="pill-status ${isPub ? 'pill-green' : 'pill-yellow'}" style="margin-left:6px;">${isPub ? 'Опубликован' : 'Скрыт'}</span>
+                ${hasReply ? '<span class="pill-status pill-blue" style="margin-left:4px;">Есть ответ</span>' : ''}
+                <div class="meta-line" style="margin-top:4px;">
+                  ${r.phone ? `<span>${KSApp.escapeHtml(r.phone)}</span>` : ''}
+                  ${r.login ? `<span>• логин: <code>${KSApp.escapeHtml(r.login)}</code></span>` : ''}
+                </div>
+              </div>
               <div class="item-actions">
                 <button type="button" class="btn btn-success btn-sm" onclick="saveRev('${KSApp.escapeHtml(r.id)}')">Сохранить</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleRevPub('${KSApp.escapeHtml(r.id)}')">${isPub ? 'Скрыть' : 'Опубликовать'}</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="delRev('${KSApp.escapeHtml(r.id)}')">Удалить</button>
               </div>
             </div>
+
             <div class="grid-3">
-              <div class="field"><label>Дата и время (корректируется админом)</label><input type="text" class="rev-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
+              <div class="field"><label>Дата и время отзыва</label><input type="text" class="rev-date" value="${KSApp.escapeHtml(r.createdAt)}" /></div>
               <div class="field"><label>Оценка (1–5)</label><input type="number" min="1" max="5" class="rev-rating" value="${Number(r.rating) || 5}" /></div>
-              <div class="field"><label>Видимость на сайте</label><select class="rev-pub"><option value="true" ${isPub ? 'selected' : ''}>Опубликован</option><option value="false" ${!isPub ? 'selected' : ''}>Скрыт</option></select></div>
+              <div class="field"><label>Видимость на сайте</label><select class="rev-pub"><option value="true" ${isPub ? 'selected' : ''}>Опубликован</option><option value="false" ${!isPub ? 'selected' : ''}>Скрыт (модерация)</option></select></div>
             </div>
-            <div class="field"><label>Текст отзыва</label><textarea rows="3" class="rev-text">${KSApp.escapeHtml(r.text)}</textarea></div>
+
+            <div class="field">
+              <label>Текст отзыва посетителя (можно отредактировать)</label>
+              <textarea rows="3" class="rev-text">${KSApp.escapeHtml(r.text)}</textarea>
+            </div>
+
+            <div class="reply-box-admin">
+              <strong style="font-size:0.88rem;color:var(--primary-dark);">Ответ администратора / сотрудника компании (отображается под отзывом на сайте)</strong>
+              <div class="form-row">
+                <div class="field">
+                  <label>Подпись (кто отвечает)</label>
+                  <input type="text" class="rev-reply-author" value="${KSApp.escapeHtml(r.adminReplyAuthor || defaultAuthor)}" placeholder="${KSApp.escapeHtml(defaultAuthor)}" />
+                </div>
+                <div class="field">
+                  <label>Дата ответа (заполнится автоматически)</label>
+                  <input type="text" class="rev-reply-at" value="${KSApp.escapeHtml(r.adminReplyAt || '')}" placeholder="Автоматически при сохранении" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Текст ответа компании (оставьте пустым, чтобы убрать ответ)</label>
+                <textarea rows="2" class="rev-reply-text" placeholder="Напишите ответ посетителю от лица компании...">${KSApp.escapeHtml(r.adminReply || '')}</textarea>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
@@ -394,13 +852,128 @@
       const row = document.querySelector(`#reviewsAdminList .item-row[data-id="${id}"]`);
       const orig = cachedReviews.find(r => r.id === id);
       if (!row || !orig) return;
-      await KSApp.updateReview({ ...orig, createdAt: row.querySelector('.rev-date').value.trim(), rating: Number(row.querySelector('.rev-rating').value) || 5, published: row.querySelector('.rev-pub').value === 'true', text: row.querySelector('.rev-text').value.trim() });
-      alert('Отзыв обновлён!'); loadReviews();
-    };
-    window.delRev = async id => { if (!confirm('Удалить этот отзыв?')) return; await KSApp.deleteReview(id); loadReviews(); };
+      const replyText = row.querySelector('.rev-reply-text').value.trim();
+      const replyAuthor = row.querySelector('.rev-reply-author').value.trim();
+      let replyAt = row.querySelector('.rev-reply-at').value.trim();
+      if (replyText && !replyAt) replyAt = KSApp.formatNow();
+      if (!replyText) replyAt = '';
 
-    async function loadMapPoints() {
-      cachedPoints = await KSApp.getMapPoints();
+      try {
+        const res = await KSApp.updateReview({
+          ...orig,
+          createdAt: row.querySelector('.rev-date').value.trim(),
+          rating: Number(row.querySelector('.rev-rating').value) || 5,
+          published: row.querySelector('.rev-pub').value === 'true',
+          text: row.querySelector('.rev-text').value.trim(),
+          adminReply: replyText,
+          adminReplyAuthor: replyText ? (replyAuthor || 'Администратор') : '',
+          adminReplyAt: replyAt
+        });
+        cachedReviews = await KSApp.getReviews(true);
+        renderReviews();
+        KSApp.showToast(res.queued ? 'Отзыв и ответ сохранены в буфере отправки.' : 'Отзыв и ответ компании сохранены!');
+      } catch (err) { alert(err.message); }
+    };
+
+    window.toggleRevPub = async id => {
+      const orig = cachedReviews.find(r => r.id === id);
+      if (!orig) return;
+      const isPub = orig.published !== false && orig.published !== 'false';
+      try {
+        await KSApp.updateReview({ ...orig, published: !isPub });
+        cachedReviews = await KSApp.getReviews(true);
+        renderReviews();
+        KSApp.showToast(!isPub ? 'Отзыв опубликован на сайте.' : 'Отзыв скрыт с сайта.');
+      } catch (err) { alert(err.message); }
+    };
+
+    window.delRev = async id => {
+      if (!confirm('Удалить этот отзыв навсегда?')) return;
+      try {
+        await KSApp.deleteReview(id);
+        cachedReviews = await KSApp.getReviews(true);
+        renderReviews();
+        KSApp.showToast('Отзыв удалён.');
+      } catch (err) { alert(err.message); }
+    };
+
+    function renderUsers() {
+      document.getElementById('cntUsr').textContent = cachedUsers.length;
+      const tbody = document.getElementById('usersTableBody');
+      const isMainAdmin = KSApp.getAdminSession()?.role === 'admin';
+      if (!cachedUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">Пока нет зарегистрированных клиентов.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cachedUsers.map(u => {
+        const uLogin = String(u.login || '').toLowerCase();
+        const reqCnt = cachedRequests.filter(r => String(r.login || '').toLowerCase() === uLogin).length;
+        const revCnt = cachedReviews.filter(r => String(r.login || '').toLowerCase() === uLogin).length;
+        return `
+          <tr>
+            <td><code>${KSApp.escapeHtml(u.login)}</code></td>
+            <td><strong>${KSApp.escapeHtml(u.fio)}</strong><br/><span style="color:var(--text-muted);">${KSApp.escapeHtml(u.company)}</span></td>
+            <td>
+              <a href="tel:${KSApp.escapeHtml(String(u.phone || '').replace(/[^\d+]/g, ''))}" style="color:var(--primary-dark);font-weight:600;">${KSApp.escapeHtml(u.phone)}</a>
+              ${u.email ? `<br/><a href="mailto:${KSApp.escapeHtml(u.email)}" style="font-size:0.82rem;color:var(--text-muted);">${KSApp.escapeHtml(u.email)}</a>` : ''}
+            </td>
+            <td style="max-width:240px;font-size:0.82rem;color:var(--text-muted);">${KSApp.escapeHtml(u.requisites || '—')}</td>
+            <td style="white-space:nowrap;">${KSApp.escapeHtml(u.createdAt || '')}</td>
+            <td>${reqCnt} / ${revCnt}</td>
+            <td>${isMainAdmin ? `<button type="button" class="btn btn-danger btn-sm" onclick="delUser('${KSApp.escapeHtml(u.id)}')">Удалить</button>` : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.delUser = async id => {
+      if (!confirm('Удалить регистрацию этого клиента из таблицы?')) return;
+      try {
+        await KSApp.deleteUser(id);
+        cachedUsers = await KSApp.getUsers();
+        renderUsers();
+        KSApp.showToast('Абонент удалён.');
+      } catch (err) { alert(err.message); }
+    };
+
+    document.getElementById('ptPreset').addEventListener('change', e => {
+      if (!e.target.value) return;
+      const parts = e.target.value.split(',');
+      document.getElementById('ptLat').value = parts[0];
+      document.getElementById('ptLon').value = parts[1];
+      document.getElementById('ptLocation').value = parts.slice(2).join(',');
+    });
+
+    document.getElementById('resetPointBtn').addEventListener('click', () => {
+      document.getElementById('mapPointForm').reset();
+      document.getElementById('ptId').value = '';
+    });
+
+    document.getElementById('mapPointForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const alertEl = document.getElementById('mapAlert');
+      try {
+        const res = await KSApp.saveMapPoint({
+          id: document.getElementById('ptId').value || undefined,
+          type: document.getElementById('ptType').value,
+          title: document.getElementById('ptTitle').value,
+          location: document.getElementById('ptLocation').value,
+          lat: document.getElementById('ptLat').value,
+          lon: document.getElementById('ptLon').value,
+          year: document.getElementById('ptYear').value,
+          description: document.getElementById('ptDesc').value
+        });
+        document.getElementById('mapPointForm').reset();
+        document.getElementById('ptId').value = '';
+        showAlert(alertEl, res.queued ? 'warn' : 'success', res.queued
+          ? 'Точка сохранена в буфере отправки и появится в таблице после восстановления связи.'
+          : 'Точка сохранена и отобразится на 3D-карте!');
+        cachedPoints = await KSApp.getMapPoints();
+        renderMapPoints();
+      } catch (err) { showAlert(alertEl, 'error', err.message); }
+    });
+
+    function renderMapPoints() {
       document.getElementById('cntMap').textContent = cachedPoints.length;
       document.getElementById('mapTableBody').innerHTML = cachedPoints.map(p => `
         <tr>
@@ -408,7 +981,7 @@
           <td><strong>${KSApp.escapeHtml(p.title)}</strong></td>
           <td>${KSApp.escapeHtml(p.location)}</td>
           <td><code>${Number(p.lat).toFixed(2)}, ${Number(p.lon).toFixed(2)}</code></td>
-          <td>
+          <td style="white-space:nowrap;">
             <button type="button" class="btn btn-outline btn-sm" onclick="editPoint('${KSApp.escapeHtml(p.id)}')">Изменить</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="delPoint('${KSApp.escapeHtml(p.id)}')">Удалить</button>
           </td>
@@ -417,7 +990,8 @@
     }
 
     window.editPoint = id => {
-      const p = cachedPoints.find(x => x.id === id); if (!p) return;
+      const p = cachedPoints.find(x => x.id === id);
+      if (!p) return;
       document.getElementById('ptId').value = p.id;
       document.getElementById('ptType').value = p.type;
       document.getElementById('ptTitle').value = p.title;
@@ -428,18 +1002,95 @@
       document.getElementById('ptDesc').value = p.description || '';
       document.getElementById('map-admin').scrollIntoView({ behavior: 'smooth' });
     };
-    window.delPoint = async id => { if (!confirm('Удалить эту точку с карты?')) return; await KSApp.deleteMapPoint(id); loadMapPoints(); };
 
-    async function loadUsers() {
-      const users = await KSApp.getUsers();
-      document.getElementById('cntUsr').textContent = users.length;
-      const tbody = document.getElementById('usersTableBody');
-      if (!users.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">Пока нет зарегистрированных абонентов.</td></tr>'; return; }
-      tbody.innerHTML = users.map(u => `<tr><td><code>${KSApp.escapeHtml(u.login)}</code></td><td>${KSApp.escapeHtml(u.fio)}</td><td>${KSApp.escapeHtml(u.company)}</td><td>${KSApp.escapeHtml(u.phone)}</td><td>${KSApp.escapeHtml(u.createdAt || '')}</td></tr>`).join('');
+    window.delPoint = async id => {
+      if (!confirm('Удалить эту точку с карты?')) return;
+      try {
+        await KSApp.deleteMapPoint(id);
+        cachedPoints = await KSApp.getMapPoints();
+        renderMapPoints();
+        KSApp.showToast('Точка удалена.');
+      } catch (err) { alert(err.message); }
+    };
+
+    document.getElementById('staffForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const alertEl = document.getElementById('staffAlert');
+      try {
+        const res = await KSApp.saveStaff({
+          login: document.getElementById('stLogin').value,
+          password: document.getElementById('stPass').value,
+          role: document.getElementById('stRole').value,
+          name: document.getElementById('stName').value,
+          note: document.getElementById('stNote').value
+        });
+        document.getElementById('staffForm').reset();
+        cachedStaff = await KSApp.getAccessList();
+        renderStaff();
+        showAlert(alertEl, res.queued ? 'warn' : 'success', res.queued
+          ? 'Сохранено в буфер отправки.'
+          : 'Доступ сотрудника сохранён в Google Таблице!');
+      } catch (err) {
+        showAlert(alertEl, 'error', err.message);
+      }
+    });
+
+    function renderStaff() {
+      document.getElementById('cntStaff').textContent = cachedStaff.length;
+      const tbody = document.getElementById('staffTableBody');
+      const me = (KSApp.getAdminSession()?.login || '').toLowerCase();
+      if (!cachedStaff.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">Нет записей.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cachedStaff.map(s => `
+        <tr>
+          <td><code>${KSApp.escapeHtml(s.login)}</code></td>
+          <td><strong>${KSApp.escapeHtml(s.name)}</strong></td>
+          <td><span class="pill-status ${s.role === 'admin' ? 'pill-green' : 'pill-blue'}">${s.role === 'admin' ? 'Администратор' : 'Сотрудник'}</span></td>
+          <td>${KSApp.escapeHtml(s.note || '')}</td>
+          <td>${String(s.login || '').toLowerCase() === me
+            ? '<span style="font-size:0.8rem;color:var(--text-muted);">Текущий вход</span>'
+            : `<button type="button" class="btn btn-danger btn-sm" onclick="delStaff('${KSApp.escapeHtml(s.login)}')">Удалить</button>`}
+          </td>
+        </tr>
+      `).join('');
     }
 
-    async function loadAllData() { await Promise.all([loadRequests(), loadReviews(), loadMapPoints(), loadUsers()]); }
-    function initDashboard() { updateStorageBadge(); if (window.location.hash === '#map-admin') activateTab('map'); loadAllData(); }
+    window.delStaff = async login => {
+      if (!confirm(`Удалить доступ для логина ${login}?`)) return;
+      try {
+        await KSApp.deleteStaff(login);
+        cachedStaff = await KSApp.getAccessList();
+        renderStaff();
+        KSApp.showToast('Доступ удалён.');
+      } catch (err) { alert(err.message); }
+    };
+
+    async function renderAllPanelsFromCache() {
+      cachedSettings = await KSApp.getSettings();
+      cachedRequests = await KSApp.getRequests();
+      cachedReviews = await KSApp.getReviews(true);
+      cachedPoints = await KSApp.getMapPoints();
+      cachedUsers = await KSApp.getUsers();
+      cachedStaff = await KSApp.getAccessList();
+
+      fillSettingsForm(cachedSettings);
+      renderRequests();
+      renderReviews();
+      renderUsers();
+      renderMapPoints();
+      renderStaff();
+      updateConnectionBanner();
+    }
+
+    async function initDashboard() {
+      if (window.location.hash === '#map-admin') activateTab('map');
+      await renderAllPanelsFromCache();
+      await KSApp.syncNow(true, true);
+      await renderAllPanelsFromCache();
+    }
+
     checkAdmin();
   </script>
 </body>
