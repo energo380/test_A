@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Панель управления — Комплексные сети</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
   <style>
     body { background: var(--surface-alt); }
     .admin-wrap { padding: 32px 0 72px; }
@@ -99,21 +99,21 @@
         <div class="admin-card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
             <div>
-              <h3 style="margin-bottom:4px;">Связь с Google Таблицей и буфер обмена</h3>
+              <h3 style="margin-bottom:4px;">Связь с сервером</h3>
               <p id="connSourceText" style="font-size:0.86rem;color:var(--text-muted);"></p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <span class="pill-status pill-blue" id="storageBadge">Проверка…</span>
               <button type="button" class="btn btn-outline btn-sm" id="pingGasBtn">Проверить связь</button>
-              <button type="button" class="btn btn-primary btn-sm" id="refreshAllBtn">Обновить из таблицы</button>
+              <button type="button" class="btn btn-primary btn-sm" id="refreshAllBtn">Обновить данные</button>
               <button type="button" class="btn btn-outline btn-sm" id="openBufferBtn">Буфер (<span id="bufCount">0</span>)</button>
             </div>
           </div>
 
           <div class="alert" id="gasAlert" style="margin-top:12px;"></div>
 
-          <details class="test-override">
-            <summary>Подключение: config.js или быстрый тест URL и токена в этом браузере</summary>
+          <details class="test-override" id="configuratorTechBlock" style="display:none;" open>
+            <summary>Технические настройки подключения (доступно только настройщику)</summary>
             <p style="font-size:0.84rem;color:var(--text-muted);margin:8px 0 12px;">
               Для всех посетителей сайта адрес скрипта и токен хранятся в отдельном файле <code>config.js</code> на GitHub (инструкция — в <code>GOOGLE_SHEETS_SETUP.md</code>). Ниже можно временно указать URL и токен для быстрой проверки на этом устройстве.
             </p>
@@ -145,7 +145,7 @@
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Реквизиты, телефоны и контакты компании</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
-              Все введённые данные сохраняются в Google Таблицу (лист <code>Settings</code>) и автоматически актуализируются на главной странице и в шапке/подвале сайта. Пустые необязательные поля на сайте скрываются.
+              Все введённые данные сохраняются на сервере и автоматически актуализируются на главной странице и в шапке/подвале сайта. Пустые необязательные поля на сайте скрываются.
             </p>
             <form id="companySettingsForm" style="display:grid;gap:14px;">
               <div class="sub-heading">Основные контакты</div>
@@ -279,7 +279,7 @@
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Модерация отзывов и ответы компании</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
-              Вы можете написать официальный ответ на любой отзыв (он сохраняется в Google Таблице и отображается на сайте под отзывом клиента), отредактировать текст (например, убрать ненормативную лексику), скрыть или удалить отзыв.
+              Вы можете написать официальный ответ на любой отзыв (он сохраняется на сервере и отображается на сайте под отзывом клиента), отредактировать текст (например, убрать ненормативную лексику), скрыть или удалить отзыв.
             </p>
 
             <details style="margin-bottom:18px;border:1px solid var(--border);border-radius:12px;padding:14px;background:#f8fafc;">
@@ -292,7 +292,7 @@
                 </div>
                 <div class="field"><label for="newRevText">Текст отзыва *</label><textarea id="newRevText" rows="3" required placeholder="Текст отзыва..."></textarea></div>
                 <div class="field"><label for="newRevReply">Ответ компании (необязательно)</label><textarea id="newRevReply" rows="2" placeholder="Официальный ответ компании..."></textarea></div>
-                <div><button type="submit" class="btn btn-primary btn-sm">Опубликовать в таблицу</button></div>
+                <div><button type="submit" class="btn btn-primary btn-sm">Опубликовать отзыв</button></div>
               </form>
             </details>
 
@@ -304,7 +304,7 @@
           <div class="admin-card">
             <h3 style="margin-bottom:6px;">Зарегистрированные клиенты (абоненты)</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
-              Все посетители, создавшие учётную запись на сайте (хранятся на листе <code>Users</code> в Google Таблице).
+              Все посетители, создавшие учётную запись на сайте (контакты, реквизиты и активность).
             </p>
             <div class="table-wrap">
               <table>
@@ -421,9 +421,9 @@
 
         <section class="tab-panel" id="panel-access">
           <div class="admin-card">
-            <h3 style="margin-bottom:6px;">Сотрудники с доступом к панели (лист Access)</h3>
+            <h3 style="margin-bottom:6px;">Сотрудники с доступом к панели</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">
-              Вы можете выдать отдельный логин и пароль сотрудникам компании, чтобы они могли обрабатывать заявки и писать ответы на отзывы от имени компании. Роль <strong>staff</strong> — заявки, отзывы и карта; роль <strong>admin</strong> — полный доступ (включая реквизиты и сотрудников).
+              Вы можете выдать отдельный логин и пароль сотрудникам компании, чтобы они могли обрабатывать заявки и писать ответы на отзывы от имени компании. Роль <strong>Сотрудник</strong> — заявки, отзывы и карта; роль <strong>Администратор</strong> — полный доступ к бизнес-разделам сайта.
             </p>
             <form id="staffForm" style="display:grid;gap:12px;margin-bottom:20px;">
               <div class="grid-3">
@@ -460,7 +460,7 @@
   </main>
 
   <script src="config.js?v=1"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script>
     KSApp.initNavigation();
 
@@ -485,8 +485,11 @@
       logoutBtn.style.display = ok ? 'inline-flex' : 'none';
       staffBadge.style.display = ok ? 'inline-flex' : 'none';
       if (ok) {
-        const isMainAdmin = session.role === 'admin';
-        staffBadge.textContent = `${session.name || session.login} (${isMainAdmin ? 'Админ' : 'Сотрудник'})`;
+        const isCfg = session.role === 'configurator';
+        const isMainAdmin = session.role === 'admin' || isCfg;
+        const roleLabel = isCfg ? 'Настройщик' : (session.role === 'admin' ? 'Админ' : 'Сотрудник');
+        staffBadge.textContent = `${session.name || session.login} (${roleLabel})`;
+        document.getElementById('configuratorTechBlock').style.display = isCfg ? '' : 'none';
         document.getElementById('tabAccessBtn').style.display = isMainAdmin ? '' : 'none';
         document.getElementById('tabCompanyBtn').style.display = isMainAdmin ? '' : 'none';
         if (!isMainAdmin && document.getElementById('panel-company').classList.contains('active')) {
@@ -533,6 +536,7 @@
       const st = KSApp.getSyncStatus();
       const url = KSApp.getGasUrl();
       const tok = KSApp.getApiToken();
+      const isCfg = KSApp.isConfigurator();
       document.getElementById('gasUrlInput').value = url;
       document.getElementById('gasTokenInput').value = tok;
       document.getElementById('bufCount').textContent = st.queueCount;
@@ -542,21 +546,27 @@
       if (!url) {
         badge.textContent = 'Локальный режим';
         badge.className = 'pill-status pill-blue';
-        src.textContent = 'SCRIPT_URL не указан в config.js — данные сохраняются только в браузере.';
+        src.textContent = isCfg
+          ? 'SCRIPT_URL не указан в config.js — данные сохраняются только в браузере.'
+          : 'Сервер не подключён — данные сохраняются только в этом браузере.';
       } else if (st.state === 'error') {
-        badge.textContent = 'Нет связи · работает буфер';
+        badge.textContent = 'Нет связи с сервером · работает буфер';
         badge.className = 'pill-status pill-red';
         src.textContent = `Ошибка связи: ${st.error || 'сервер недоступен'}. Изменения сохраняются в буфер и отправятся автоматически.`;
       } else if (st.state === 'live') {
-        badge.textContent = 'Google Таблица: на связи';
+        badge.textContent = 'Сервер: на связи';
         badge.className = 'pill-status pill-green';
-        src.textContent = KSApp.isUsingLocalOverride()
-          ? 'Источник: локальный тест в браузере (не забудьте внести URL и токен в config.js на GitHub).'
-          : `Источник: config.js • Токен: ${tok ? 'задан' : 'не указан'}.`;
+        if (isCfg) {
+          src.textContent = KSApp.isUsingLocalOverride()
+            ? 'Источник: локальный тест в браузере (не забудьте внести URL и токен в config.js на GitHub).'
+            : `Источник: config.js • Токен: ${tok ? 'задан' : 'не указан'}.`;
+        } else {
+          src.textContent = 'Соединение с сервером установлено, данные актуальны.';
+        }
       } else {
         badge.textContent = 'Синхронизация…';
         badge.className = 'pill-status pill-yellow';
-        src.textContent = 'Обновляем данные из Google Таблицы…';
+        src.textContent = 'Обновляем данные с сервера…';
       }
     }
 
@@ -590,7 +600,10 @@
       const alertEl = document.getElementById('gasAlert');
       try {
         const res = await KSApp.pingGas();
-        showAlert(alertEl, 'success', `Связь с Google Таблицей установлена! Таблица: «${res.spreadsheet || 'OK'}» (API v${res.api || 1}).`);
+        const msg = KSApp.isConfigurator()
+          ? `Связь с сервером установлена! (${res.spreadsheet || 'OK'}, API v${res.api || 1})`
+          : 'Связь с сервером установлена!';
+        showAlert(alertEl, 'success', msg);
       } catch (err) {
         showAlert(alertEl, 'error', err.message);
       }
@@ -602,7 +615,7 @@
       await KSApp.syncNow(false, true);
       await renderAllPanelsFromCache();
       const st = KSApp.getSyncStatus();
-      if (st.state === 'live') showAlert(alertEl, 'success', 'Все разделы обновлены из Google Таблицы.');
+      if (st.state === 'live') showAlert(alertEl, 'success', 'Все разделы обновлены с сервера.');
       else if (st.state === 'error') showAlert(alertEl, 'error', st.error || 'Нет связи с сервером.');
     });
 
@@ -663,11 +676,11 @@
         };
         const res = await KSApp.saveSettings(payload);
         if (res.queued) {
-          showAlert(alertEl, 'warn', 'Нет связи с Google Таблицей: реквизиты сохранены в буфере браузера и отправятся автоматически при появлении связи.');
+          showAlert(alertEl, 'warn', 'Нет связи с сервером: реквизиты сохранены в буфере браузера и отправятся автоматически при появлении связи.');
         } else if (res.local) {
-          showAlert(alertEl, 'info', 'Реквизиты сохранены локально в браузере (подключите Google Таблицу в config.js, чтобы изменения видели все посетители).');
+          showAlert(alertEl, 'info', 'Реквизиты сохранены локально в браузере (сервер не подключён).');
         } else {
-          showAlert(alertEl, 'success', 'Реквизиты и телефоны компании сохранены в Google Таблице и уже актуализированы на сайте!');
+          showAlert(alertEl, 'success', 'Реквизиты и телефоны компании сохранены на сервере и уже актуализированы на сайте!');
         }
       } catch (err) {
         showAlert(alertEl, 'error', err.message);
@@ -779,7 +792,7 @@
         document.getElementById('newRevRating').value = '5';
         cachedReviews = await KSApp.getReviews(true);
         renderReviews();
-        KSApp.showToast(res.queued ? 'Отзыв сохранён в буфер отправки.' : 'Отзыв добавлен в Google Таблицу!');
+        KSApp.showToast(res.queued ? 'Отзыв сохранён в буфер отправки.' : 'Отзыв опубликован и сохранён на сервере!');
       } catch (err) { alert(err.message); }
     });
 
@@ -900,7 +913,8 @@
     function renderUsers() {
       document.getElementById('cntUsr').textContent = cachedUsers.length;
       const tbody = document.getElementById('usersTableBody');
-      const isMainAdmin = KSApp.getAdminSession()?.role === 'admin';
+      const role = KSApp.getAdminSession()?.role;
+      const isMainAdmin = role === 'admin' || role === 'configurator';
       if (!cachedUsers.length) {
         tbody.innerHTML = '<tr><td colspan="7" style="color:var(--text-muted);">Пока нет зарегистрированных клиентов.</td></tr>';
         return;
@@ -927,7 +941,7 @@
     }
 
     window.delUser = async id => {
-      if (!confirm('Удалить регистрацию этого клиента из таблицы?')) return;
+      if (!confirm('Удалить регистрацию этого клиента с сервера?')) return;
       try {
         await KSApp.deleteUser(id);
         cachedUsers = await KSApp.getUsers();
@@ -966,7 +980,7 @@
         document.getElementById('mapPointForm').reset();
         document.getElementById('ptId').value = '';
         showAlert(alertEl, res.queued ? 'warn' : 'success', res.queued
-          ? 'Точка сохранена в буфере отправки и появится в таблице после восстановления связи.'
+          ? 'Точка сохранена в буфере отправки и появится на сервере после восстановления связи.'
           : 'Точка сохранена и отобразится на 3D-карте!');
         cachedPoints = await KSApp.getMapPoints();
         renderMapPoints();
@@ -1029,7 +1043,7 @@
         renderStaff();
         showAlert(alertEl, res.queued ? 'warn' : 'success', res.queued
           ? 'Сохранено в буфер отправки.'
-          : 'Доступ сотрудника сохранён в Google Таблице!');
+          : 'Доступ сотрудника сохранён на сервере!');
       } catch (err) {
         showAlert(alertEl, 'error', err.message);
       }
@@ -1047,7 +1061,7 @@
         <tr>
           <td><code>${KSApp.escapeHtml(s.login)}</code></td>
           <td><strong>${KSApp.escapeHtml(s.name)}</strong></td>
-          <td><span class="pill-status ${s.role === 'admin' ? 'pill-green' : 'pill-blue'}">${s.role === 'admin' ? 'Администратор' : 'Сотрудник'}</span></td>
+          <td><span class="pill-status ${s.role === 'configurator' ? 'pill-yellow' : s.role === 'admin' ? 'pill-green' : 'pill-blue'}">${s.role === 'configurator' ? 'Настройщик' : s.role === 'admin' ? 'Администратор' : 'Сотрудник'}</span></td>
           <td>${KSApp.escapeHtml(s.note || '')}</td>
           <td>${String(s.login || '').toLowerCase() === me
             ? '<span style="font-size:0.8rem;color:var(--text-muted);">Текущий вход</span>'

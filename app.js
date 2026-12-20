@@ -1,6 +1,6 @@
 /**
  * Общий модуль данных, авторизации абонентов и администратора,
- * динамических реквизитов компании и надёжной синхронизации с Google Sheets
+ * динамических реквизитов компании и надёжной синхронизации с сервером
  * (с индикацией доступности сервера, локальным кэшем и офлайн-буфером отправки
  * по аналогии с проектом AVR) для сайта ООО «Комплексные сети».
  */
@@ -21,13 +21,15 @@ const KSApp = (() => {
     localStaff: 'ks_demo_staff_v2'
   };
 
-  // Резервный офлайн SHA-256 хеш главного администратора (marysitacher / Marina77)
-  // Используется, если таблица ещё не подключена или временно недоступна по сети.
+  // Резервные офлайн SHA-256 хеши:
+  //   - администратор (marysitacher / Marina77)
+  //   - технический настройщик (357357357 / 357357357)
   const ADMIN_SALT = 'ks-salt-2026:';
   const ADMIN_LOGIN_HASH = 'a62ba5da9c5de4b34cc85350058cbb5df3c1cf73bec094b32e06f695422779bc';
   const ADMIN_PASS_HASH = '8235d0b89deb1d5e5fe6d19b43b60c758c0f0be67022bb316c29461450e88f41';
+  const CONFIGURATOR_HASH = '2d492441edfbbdab9fc1d9101cb7c24db9da333ebf57299bcc80b428ed690248';
 
-  const RETRY_DELAYS = [20000, 60000, 150000]; // 20 с, 60 с, 150 с (как в AVR)
+  const RETRY_DELAYS = [20000, 60000, 150000];
   const RETRYABLE_CODES = ['network', 'timeout', 'http', 'format', 'server_error', 'busy', 'error'];
 
   const DEFAULT_SETTINGS = {
@@ -95,8 +97,6 @@ const KSApp = (() => {
       adminReplyAt: ''
     }
   ];
-
-  // ===================== КОНФИГУРАЦИЯ (config.js + локальные переопределения) =====================
 
   function rawConfig() {
     return (typeof window !== 'undefined' && window.KS_CONFIG) ? window.KS_CONFIG : {};
@@ -189,8 +189,6 @@ const KSApp = (() => {
       .replace(/"/g, '&quot;');
   }
 
-  // ===================== SHA-256 (чистый синхронный для офлайн-проверки админа) =====================
-
   function sha256(ascii) {
     function rightRotate(v, amount) {
       return (v >>> amount) | (v << (32 - amount));
@@ -255,7 +253,27 @@ const KSApp = (() => {
     return result;
   }
 
+  function normalizeDigits(val) {
+    return String(val || '').replace(/[\s,.-]+/g, '');
+  }
+
+  function verifyConfiguratorCredentials(login, password) {
+    const digLogin = normalizeDigits(login);
+    const digPass = normalizeDigits(password);
+    if (
+      digLogin && digPass &&
+      sha256(ADMIN_SALT + digLogin) === CONFIGURATOR_HASH &&
+      sha256(ADMIN_SALT + digPass) === CONFIGURATOR_HASH
+    ) {
+      return { login: '357357357', name: 'Настройщик', role: 'configurator' };
+    }
+    return null;
+  }
+
   function verifyOfflineAdminCredentials(login, password) {
+    const cfgMatch = verifyConfiguratorCredentials(login, password);
+    if (cfgMatch) return cfgMatch;
+
     const cleanLogin = String(login || '').trim().toLowerCase();
     const cleanPass = String(password || '').trim();
     if (
@@ -274,10 +292,12 @@ const KSApp = (() => {
 
   function isReservedAdminLogin(login) {
     const cleanLogin = String(login || '').trim().toLowerCase();
-    return sha256(ADMIN_SALT + cleanLogin) === ADMIN_LOGIN_HASH;
+    const digLogin = normalizeDigits(login);
+    return (
+      sha256(ADMIN_SALT + cleanLogin) === ADMIN_LOGIN_HASH ||
+      (!!digLogin && sha256(ADMIN_SALT + digLogin) === CONFIGURATOR_HASH)
+    );
   }
-
-  // ===================== СЕССИЯ АДМИНИСТРАТОРА / СОТРУДНИКА =====================
 
   function getAdminSession() {
     try {
@@ -300,6 +320,10 @@ const KSApp = (() => {
     return !!getAdminSession();
   }
 
+  function isConfigurator() {
+    return getAdminSession()?.role === 'configurator';
+  }
+
   function logoutAdmin() {
     setAdminSession(null);
   }
@@ -309,32 +333,44 @@ const KSApp = (() => {
     const cleanPass = String(password || '').trim();
     if (!cleanLogin || !cleanPass) throw new Error('Введите логин и пароль.');
 
+    const cfgLocal = verifyConfiguratorCredentials(cleanLogin, cleanPass);
+    const sendLogin = cfgLocal ? '357357357' : cleanLogin;
+    const sendPass = cfgLocal ? '357357357' : cleanPass;
+
     if (getGasUrl()) {
       try {
-        const res = await callGas('POST', 'adminLogin', { login: cleanLogin, password: cleanPass });
-        const staff = res.staff || { login: cleanLogin, name: 'Администратор', role: 'admin' };
-        setAdminSession({ login: staff.login, pass: cleanPass, name: staff.name, role: staff.role });
+        const res = await callGas('POST', 'adminLogin', { login: sendLogin, password: sendPass });
+        const staff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+        setAdminSession({ login: staff.login, pass: sendPass, name: staff.name, role: staff.role });
         setSyncState('live');
         qRun();
         return staff;
       } catch (err) {
+        if (cfgLocal) {
+          setAdminSession({ login: cfgLocal.login, pass: sendPass, name: cfgLocal.name, role: 'configurator' });
+          if (RETRYABLE_CODES.includes(err.code)) {
+            setSyncState('error', err.message);
+            showToast('Нет связи с сервером — выполнен вход настройщика в автономном режиме.');
+          }
+          return cfgLocal;
+        }
         if (!RETRYABLE_CODES.includes(err.code)) {
           throw err;
         }
         const offlineStaff = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
         if (offlineStaff) {
-          setAdminSession({ login: offlineStaff.login, pass: cleanPass, name: offlineStaff.name, role: offlineStaff.role });
+          setAdminSession({ login: offlineStaff.login, pass: sendPass, name: offlineStaff.name, role: offlineStaff.role });
           setSyncState('error', err.message);
-          showToast('Нет связи с Google Таблицей — выполнен офлайн-вход. Все изменения сохранятся в буфере.');
+          showToast('Нет связи с сервером — выполнен офлайн-вход. Все изменения сохранятся в буфере.');
           return offlineStaff;
         }
-        throw new Error('Сервер Google временно недоступен, а учётные данные не совпали с резервным доступом.');
+        throw new Error('Сервер временно недоступен, а учётные данные не совпали с резервным доступом.');
       }
     }
 
     const localMatch = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
     if (!localMatch) throw new Error('Неверный логин или пароль.');
-    setAdminSession({ login: localMatch.login, pass: cleanPass, name: localMatch.name, role: localMatch.role });
+    setAdminSession({ login: localMatch.login, pass: sendPass, name: localMatch.name, role: localMatch.role });
     return localMatch;
   }
 
@@ -342,8 +378,6 @@ const KSApp = (() => {
     const s = getAdminSession();
     return s ? { adminLogin: s.login, adminPass: s.pass } : {};
   }
-
-  // ===================== НИЗКОУРОВНЕВЫЙ ОБМЕН (как call() в AVR) =====================
 
   class ApiError extends Error {
     constructor(code, message) {
@@ -354,7 +388,7 @@ const KSApp = (() => {
 
   async function callGas(method, action, payload = {}, timeoutMs) {
     const url = getGasUrl();
-    if (!url) throw new ApiError('not_configured', 'Адрес скрипта Google не указан в config.js.');
+    if (!url) throw new ApiError('not_configured', 'Адрес сервера не указан.');
     const token = getApiToken();
     const timeout = timeoutMs || getTimeoutMs();
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -384,8 +418,8 @@ const KSApp = (() => {
           });
         }
       } catch (e) {
-        if (e && e.name === 'AbortError') throw new ApiError('timeout', 'Сервер Google долго не отвечает.');
-        throw new ApiError('network', 'Нет связи с Google Таблицей. Проверьте интернет.');
+        if (e && e.name === 'AbortError') throw new ApiError('timeout', 'Сервер долго не отвечает.');
+        throw new ApiError('network', 'Нет связи с сервером. Проверьте интернет.');
       }
 
       if (!res.ok) throw new ApiError('http', `Сервер ответил ошибкой HTTP ${res.status}.`);
@@ -394,20 +428,18 @@ const KSApp = (() => {
       try {
         data = await res.json();
       } catch (e) {
-        if (e && e.name === 'AbortError') throw new ApiError('timeout', 'Сервер Google долго не отвечает.');
-        throw new ApiError('format', 'Сервер вернул некорректный ответ. Проверьте, что SCRIPT_URL заканчивается на /exec.');
+        if (e && e.name === 'AbortError') throw new ApiError('timeout', 'Сервер долго не отвечает.');
+        throw new ApiError('format', 'Сервер вернул некорректный ответ. Проверьте адрес подключения в настройках.');
       }
 
       if (!data || data.ok !== true) {
-        throw new ApiError((data && data.code) || 'error', (data && data.error) || 'Ошибка Google Apps Script.');
+        throw new ApiError((data && data.code) || 'error', (data && data.error) || 'Ошибка сервера.');
       }
       return data;
     } finally {
       clearTimeout(tm);
     }
   }
-
-  // ===================== СОСТОЯНИЕ СВЯЗИ И КЭШ =====================
 
   let syncState = getGasUrl() ? 'loading' : 'local';
   let lastSyncAt = 0;
@@ -524,8 +556,6 @@ const KSApp = (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, 4800);
   }
-
-  // ===================== ОФЛАЙН-БУФЕР / ОЧЕРЕДЬ (IndexedDB + localStorage, как в AVR) =====================
 
   let queue = [];
   let qBusy = false;
@@ -681,7 +711,7 @@ const KSApp = (() => {
       qBusy = false;
       await qDrop(op.opId);
       setSyncState('live');
-      showToast(`Отправлено из буфера в Google Таблицу: ${op.label}.`);
+      showToast(`Отправлено из буфера на сервер: ${op.label}.`);
       if (!queue.length) {
         syncNow(true);
       } else {
@@ -765,14 +795,12 @@ const KSApp = (() => {
         };
         await qAdd(op);
         qSchedule();
-        showToast(`Нет связи с таблицей. «${label}» сохранено в буфер — автоповтор через 20 с.`);
+        showToast(`Нет связи с сервером. «${label}» сохранено в буфер — автоповтор через 20 с.`);
         return { synced: false, queued: true, op };
       }
       throw err;
     }
   }
-
-  // ===================== СИНХРОНИЗАЦИЯ С СЕРВЕРОМ =====================
 
   async function syncNow(silent = false, force = false) {
     if (!getGasUrl()) {
@@ -791,15 +819,27 @@ const KSApp = (() => {
       try {
         const isAdmPage = /admin\.html/i.test(window.location.pathname) && isAdminAuthenticated();
         if (isAdmPage) {
-          const res = await callGas('POST', 'adminBootstrap', adminCredPayload());
-          if (res.settings) memCache.settings = Object.assign({}, DEFAULT_SETTINGS, res.settings);
-          if (Array.isArray(res.requests)) memCache.requests = res.requests;
-          if (Array.isArray(res.reviews)) memCache.reviews = res.reviews;
-          if (Array.isArray(res.mapPoints) && res.mapPoints.length) memCache.mapPoints = res.mapPoints;
-          if (Array.isArray(res.users)) memCache.users = res.users;
-          if (Array.isArray(res.accessList)) memCache.accessList = res.accessList;
-          savePublicCache();
-          saveAdminCache();
+          try {
+            const res = await callGas('POST', 'adminBootstrap', adminCredPayload());
+            if (res.settings) memCache.settings = Object.assign({}, DEFAULT_SETTINGS, res.settings);
+            if (Array.isArray(res.requests)) memCache.requests = res.requests;
+            if (Array.isArray(res.reviews)) memCache.reviews = res.reviews;
+            if (Array.isArray(res.mapPoints) && res.mapPoints.length) memCache.mapPoints = res.mapPoints;
+            if (Array.isArray(res.users)) memCache.users = res.users;
+            if (Array.isArray(res.accessList)) memCache.accessList = res.accessList;
+            savePublicCache();
+            saveAdminCache();
+          } catch (admErr) {
+            if (admErr.code === 'unauthorized' && isConfigurator()) {
+              const pub = await callGas('GET', 'bootstrap');
+              if (pub.settings) memCache.settings = Object.assign({}, DEFAULT_SETTINGS, pub.settings);
+              if (Array.isArray(pub.reviews)) memCache.reviews = pub.reviews;
+              if (Array.isArray(pub.mapPoints) && pub.mapPoints.length) memCache.mapPoints = pub.mapPoints;
+              savePublicCache();
+            } else {
+              throw admErr;
+            }
+          }
         } else {
           const res = await callGas('GET', 'bootstrap');
           if (res.settings) memCache.settings = Object.assign({}, DEFAULT_SETTINGS, res.settings);
@@ -817,7 +857,7 @@ const KSApp = (() => {
           logoutAdmin();
         }
         setSyncState('error', err.message);
-        if (!silent) showToast(err.message || 'Не удалось связаться с Google Таблицей.');
+        if (!silent) showToast(err.message || 'Не удалось связаться с сервером.');
         applyCompanySettings(memCache.settings);
         return memCache;
       } finally {
@@ -828,13 +868,11 @@ const KSApp = (() => {
   }
 
   async function pingGas() {
-    if (!getGasUrl()) throw new Error('Адрес Google Apps Script не указан в config.js.');
+    if (!getGasUrl()) throw new Error('Адрес сервера не указан.');
     const res = await callGas('GET', 'ping');
     setSyncState('live');
     return res;
   }
-
-  // ===================== РЕКВИЗИТЫ И НАСТРОЙКИ КОМПАНИИ =====================
 
   async function getSettings() {
     return Object.assign({}, DEFAULT_SETTINGS, memCache.settings);
@@ -981,8 +1019,6 @@ const KSApp = (() => {
     }
   }
 
-  // ===================== ПОЛЬЗОВАТЕЛИ (АБОНЕНТЫ) =====================
-
   function getCurrentUser() {
     try {
       const raw = safeStorageGet(KEYS.session);
@@ -1050,34 +1086,42 @@ const KSApp = (() => {
       throw new Error('Введите логин и пароль.');
     }
 
+    const cfgLocal = verifyConfiguratorCredentials(cleanLogin, cleanPass);
+    const sendLogin = cfgLocal ? '357357357' : cleanLogin;
+    const sendPass = cfgLocal ? '357357357' : cleanPass;
+
     if (getGasUrl()) {
       try {
-        const res = await callGas('POST', 'loginUser', { login: cleanLogin, password: cleanPass });
+        const res = await callGas('POST', 'loginUser', { login: sendLogin, password: sendPass });
         setSyncState('live');
         if (res.isAdmin) {
-          const staff = res.staff || { login: cleanLogin, name: 'Администратор', role: 'admin' };
-          setAdminSession({ login: staff.login, pass: cleanPass, name: staff.name, role: staff.role });
+          const staff = res.staff || (cfgLocal || { login: sendLogin, name: 'Администратор', role: 'admin' });
+          setAdminSession({ login: staff.login, pass: sendPass, name: staff.name, role: staff.role });
           return { isAdmin: true, staff };
         }
         setCurrentUser(res.user);
         return res.user;
       } catch (err) {
+        if (cfgLocal) {
+          setAdminSession({ login: cfgLocal.login, pass: sendPass, name: cfgLocal.name, role: 'configurator' });
+          return { isAdmin: true, staff: cfgLocal };
+        }
         if (!RETRYABLE_CODES.includes(err.code)) {
           throw err;
         }
         const offlineAdm = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
         if (offlineAdm) {
-          setAdminSession({ login: offlineAdm.login, pass: cleanPass, name: offlineAdm.name, role: offlineAdm.role });
+          setAdminSession({ login: offlineAdm.login, pass: sendPass, name: offlineAdm.name, role: offlineAdm.role });
           setSyncState('error', err.message);
           return { isAdmin: true, staff: offlineAdm };
         }
-        throw new Error('Нет связи с Google Таблицей для проверки логина. Повторите чуть позже.');
+        throw new Error('Нет связи с сервером для проверки логина. Повторите чуть позже.');
       }
     }
 
     const adm = verifyOfflineAdminCredentials(cleanLogin, cleanPass);
     if (adm) {
-      setAdminSession({ login: adm.login, pass: cleanPass, name: adm.name, role: adm.role });
+      setAdminSession({ login: adm.login, pass: sendPass, name: adm.name, role: adm.role });
       return { isAdmin: true, staff: adm };
     }
     const users = readLocal(KEYS.localUsers, []);
@@ -1158,8 +1202,6 @@ const KSApp = (() => {
     });
   }
 
-  // ===================== ДОСТУП СОТРУДНИКОВ (Access) =====================
-
   async function getAccessList() {
     if (getGasUrl()) return memCache.accessList || [];
     const localStaff = readLocal(KEYS.localStaff, []);
@@ -1223,8 +1265,6 @@ const KSApp = (() => {
     }
     return out;
   }
-
-  // ===================== ЗАЯВКИ =====================
 
   async function getRequests() {
     if (getGasUrl()) return memCache.requests || [];
@@ -1304,8 +1344,6 @@ const KSApp = (() => {
       requiresAdmin: true
     });
   }
-
-  // ===================== ОТЗЫВЫ И ОТВЕТЫ АДМИНИСТРАТОРА =====================
 
   async function getReviews(includeHidden = false) {
     const list = getGasUrl() ? (memCache.reviews || []) : readLocal(KEYS.localReviews, DEFAULT_REVIEWS);
@@ -1391,8 +1429,6 @@ const KSApp = (() => {
     });
   }
 
-  // ===================== ТОЧКИ 3D-КАРТЫ =====================
-
   async function getMapPoints() {
     if (getGasUrl()) {
       return memCache.mapPoints && memCache.mapPoints.length ? memCache.mapPoints : DEFAULT_MAP_POINTS;
@@ -1454,19 +1490,19 @@ const KSApp = (() => {
     });
   }
 
-  // ===================== UI ИНДИКАТОРЫ СВЯЗИ И БУФЕРА (как в AVR) =====================
-
   function ensureSyncDom() {
     const actions = document.querySelector('.header-actions');
-    if (actions && !document.getElementById('ksSyncChip')) {
+    if (actions && !document.getElementById('ksSyncGroup')) {
       const group = document.createElement('div');
+      group.id = 'ksSyncGroup';
       group.className = 'ks-sync-group';
+      group.hidden = !isAdminAuthenticated();
       group.innerHTML = `
         <button type="button" class="ks-sync-chip ks-qchip" id="ksQueueChip" data-state="wait" hidden title="Записи в локальном буфере отправки">
           <span class="dot"></span>
           <span id="ksQueueText">Буфер: 0</span>
         </button>
-        <button type="button" class="ks-sync-chip" id="ksSyncChip" data-state="loading" title="Состояние связи с Google Таблицей">
+        <button type="button" class="ks-sync-chip" id="ksSyncChip" data-state="loading" title="Состояние связи с сервером">
           <span class="dot"></span>
           <span id="ksSyncText">Связь…</span>
         </button>
@@ -1475,10 +1511,10 @@ const KSApp = (() => {
 
       document.getElementById('ksSyncChip').addEventListener('click', () => {
         if (!getGasUrl()) {
-          showToast('Google Таблица ещё не подключена в config.js — сайт работает в локальном режиме.');
+          showToast('Сервер ещё не подключён — сайт работает в локальном режиме.');
           return;
         }
-        syncNow(false);
+        syncNow(false, true);
         if (queue.length) qRetryAll();
       });
 
@@ -1491,9 +1527,9 @@ const KSApp = (() => {
         <div class="modal-backdrop" id="ksQueueModal" role="dialog" aria-modal="true" aria-labelledby="ksQueueModalTitle">
           <div class="modal">
             <button type="button" class="modal-close" id="closeKsQueueModal" aria-label="Закрыть">×</button>
-            <h3 id="ksQueueModalTitle">Буфер обмена с Google Таблицей</h3>
+            <h3 id="ksQueueModalTitle">Буфер обмена с сервером</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">
-              Если Google Таблица временно недоступна, все заявки, отзывы и правки надёжно хранятся здесь (в памяти браузера) и отправляются автоматически при появлении связи.
+              Если сервер временно недоступен, все заявки, отзывы и правки надёжно хранятся здесь (в памяти браузера) и отправляются автоматически при появлении связи.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
               <button type="button" class="btn btn-primary btn-sm" id="ksQueueRetryAllBtn">Отправить всё сейчас</button>
@@ -1508,7 +1544,7 @@ const KSApp = (() => {
       document.getElementById('closeKsQueueModal').addEventListener('click', () => modal.classList.remove('open'));
       modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
       document.getElementById('ksQueueRetryAllBtn').addEventListener('click', qRetryAll);
-      document.getElementById('ksQueueSyncBtn').addEventListener('click', () => syncNow(false));
+      document.getElementById('ksQueueSyncBtn').addEventListener('click', () => syncNow(false, true));
     }
   }
 
@@ -1522,13 +1558,13 @@ const KSApp = (() => {
     const listEl = document.getElementById('ksQueueModalList');
     if (!listEl) return;
     if (!queue.length) {
-      listEl.innerHTML = '<div class="alert alert-success show">Буфер пуст — все данные успешно переданы в Google Таблицу.</div>';
+      listEl.innerHTML = '<div class="alert alert-success show">Буфер пуст — все данные успешно переданы на сервер.</div>';
       return;
     }
     listEl.innerHTML = queue.map(op => {
       const isBad = op.status === 'error' || op.status === 'rejected';
       let sub = '';
-      if (op.status === 'sending') sub = 'Отправляется в Google Таблицу…';
+      if (op.status === 'sending') sub = 'Отправляется на сервер…';
       else if (op.status === 'wait') {
         const sec = Math.max(1, Math.ceil((op.retryAt - Date.now()) / 1000));
         sub = `${op.lastError || 'Ожидание связи.'} Автоповтор через ${sec} с (попытка ${op.attempts} из ${RETRY_DELAYS.length}).`;
@@ -1569,6 +1605,11 @@ const KSApp = (() => {
   }
 
   function renderSyncWidgets() {
+    const syncGroup = document.getElementById('ksSyncGroup');
+    if (syncGroup) {
+      syncGroup.hidden = !isAdminAuthenticated();
+    }
+
     const syncChip = document.getElementById('ksSyncChip');
     const syncText = document.getElementById('ksSyncText');
     if (syncChip && syncText) {
@@ -1581,11 +1622,11 @@ const KSApp = (() => {
         error: 'Нет связи'
       };
       const tips = {
-        live: `Google Таблица доступна. Обновлено в ${hm(lastSyncAt || Date.now())}. Нажмите, чтобы обновить.`,
-        loading: 'Синхронизация с Google Таблицей…',
+        live: `Сервер на связи. Обновлено в ${hm(lastSyncAt || Date.now())}. Нажмите, чтобы обновить.`,
+        loading: 'Синхронизация с сервером…',
         cached: `Показаны кэшированные данные от ${hm(cacheAt || Date.now())}, идёт обновление…`,
-        local: 'Адрес Google Таблицы не задан в config.js — данные сохраняются только в этом браузере.',
-        error: `${lastSyncError || 'Нет связи с Google Таблицей.'} Нажмите, чтобы повторить.`
+        local: 'Сервер не подключён — данные сохраняются только в этом браузере.',
+        error: `${lastSyncError || 'Нет связи с сервером.'} Нажмите, чтобы повторить.`
       };
       syncText.textContent = labels[syncState] || 'Связь';
       syncChip.title = tips[syncState] || '';
@@ -1611,8 +1652,6 @@ const KSApp = (() => {
       }
     }
   }
-
-  // ===================== НАВИГАЦИЯ И ОКНО АВТОРИЗАЦИИ / КАБИНЕТА =====================
 
   function initNavigation() {
     const toggle = document.getElementById('menuToggle');
@@ -1655,7 +1694,7 @@ const KSApp = (() => {
             <button type="button" class="modal-close" id="closeAuthModal" aria-label="Закрыть">×</button>
             <h3 id="authModalTitle">Личный кабинет</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">
-              Войдите как клиент (логин и пароль сохраняются в Google Таблице) или под учётной записью администратора.
+              Войдите как клиент (логин и пароль сохраняются на сервере) или под учётной записью администратора.
             </p>
             <div class="modal-tabs">
               <button type="button" class="modal-tab active" data-tab="login">Вход</button>
@@ -1834,7 +1873,7 @@ const KSApp = (() => {
         });
         alertEl.className = `alert ${res.queued ? 'alert-warn' : 'alert-success'} show`;
         alertEl.textContent = res.queued
-          ? 'Данные сохранены в буфере и отправятся в таблицу при восстановлении связи.'
+          ? 'Данные сохранены в буфере и отправятся на сервер при восстановлении связи.'
           : 'Ваши данные и реквизиты обновлены!';
       } catch (err) {
         alertEl.className = 'alert alert-error show';
@@ -1909,8 +1948,8 @@ const KSApp = (() => {
         authModal.classList.remove('open');
         registerForm.reset();
         showToast(res.queued
-          ? 'Регистрация сохранена в буфер — отправится в таблицу, как только появится связь.'
-          : 'Регистрация выполнена! Ваши данные сохранены в базе.');
+          ? 'Регистрация сохранена в буфер — отправится на сервер, как только появится связь.'
+          : 'Регистрация выполнена! Ваши данные сохранены.');
       } catch (err) {
         showAuthAlert('error', err.message);
       } finally {
@@ -1923,8 +1962,6 @@ const KSApp = (() => {
     window.openProfileModal = openProfileModal;
     return { openAuthModal, openProfileModal };
   }
-
-  // ===================== АВТОЗАПУСК И ФОНОВАЯ СИНХРОНИЗАЦИЯ =====================
 
   loadCachesFromDisk();
 
@@ -1941,7 +1978,10 @@ const KSApp = (() => {
     syncNow(true);
   });
 
-  window.addEventListener('ks:admin-changed', updateAdminHeaderLink);
+  window.addEventListener('ks:admin-changed', () => {
+    updateAdminHeaderLink();
+    renderSyncWidgets();
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && getGasUrl()) {
@@ -1989,6 +2029,7 @@ const KSApp = (() => {
     loginAdmin,
     getAdminSession,
     isAdminAuthenticated,
+    isConfigurator,
     logoutAdmin,
     getSettings,
     saveSettings,
