@@ -6,12 +6,12 @@
 window.KS_CONFIG = {
   // 1. Адрес веб-приложения Google Apps Script (заканчивается на /exec).
   //    Пока адрес пустой, сайт работает в локальном режиме (данные хранятся в браузере).
-  SCRIPT_URL: '',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbz3IUJJic2ixwmEfSKN9ok2Qc-mtgkqgtMZLvk6pqFtXvYOH8AJ8oA5TXA0ii6vP4xG8w/exec',
 
   // 2. Секретный токен доступа к вашей Google Таблице.
   //    Его автоматически создаёт функция setup() в Google Apps Script —
   //    скопируйте его из журнала выполнения (или из ячейки G2 на листе «Access») и вставьте сюда.
-  API_TOKEN: '',
+  API_TOKEN: 'ks_f84a98a9a0004c50b69307824cb4',
 
   // 3. Как часто автоматически обновлять данные с сервера (в минутах).
   REFRESH_MIN: 3,
