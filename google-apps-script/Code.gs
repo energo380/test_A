@@ -1,30 +1,5 @@
 /**
- * Google Apps Script backend для сайта ООО «Комплексные сети» (версия 2.0)
- *
- * Возможности:
- *  • Функция setup() автоматически создаёт и оформляет все листы таблицы:
- *      - Settings  (реквизиты, телефоны, почта, адреса и банковские данные компании)
- *      - Access    (учётные записи администраторов и сотрудников + API-токен в ячейке G2)
- *      - Users     (зарегистрированные клиенты: логин, пароль, ФИО, компания, телефон, email, реквизиты)
- *      - Requests  (заявки с сайта: дата, контакты, сообщение, конфигурация, статус, заметка админа)
- *      - Reviews   (отзывы посетителей + официальные ответы администратора/сотрудника)
- *      - MapPoints (точки 3D-карты выполненных работ и поставщиков)
- *  • Защита доступа токеном (API_TOKEN хранится в отдельном файле config.js на сайте).
- *  • Проверка прав администратора / сотрудника на стороне сервера по листу «Access».
- *  • Блокировки LockService при одновременной записи.
- *  • Защита от дублей (идемпотентность по id) для офлайн-очереди/буфера сайта:
- *    если ответ потерялся при обрыве связи и браузер отправил запись повторно, дубля не будет.
- *  • Безопасное экранирование формул (номера телефонов +7... не ломаются).
- *
- * Быстрая установка:
- *  1. Откройте Google Таблицу (или script.google.com → Новый проект).
- *  2. В таблице откройте: Расширения → Apps Script.
- *  3. Удалите шаблонный код, вставьте весь этот файл и сохраните (Ctrl+S).
- *  4. Выберите сверху функцию setup и нажмите «Выполнить» (подтвердите разрешения).
- *  5. Откройте журнал выполнения: скопируйте сгенерированный API_TOKEN.
- *  6. Нажмите: Начать развертывание → Новое развертывание → Веб-приложение
- *     (Запуск от имени: Меня; Доступ: Все) → скопируйте адрес /exec.
- *  7. Вставьте SCRIPT_URL и API_TOKEN в файл config.js в репозитории GitHub.
+ * Google Apps Script backend для сайта ООО «Комплексные сети» (версия 2.1)
  */
 
 const API_VERSION = 2;
@@ -62,7 +37,8 @@ const DEFAULT_SETTINGS_ROWS = [
 ];
 
 const DEFAULT_ACCESS_ROWS = [
-  ['marysitacher', 'Marina77', 'Администратор', 'admin', 'Главный администратор сайта (полный доступ)']
+  ['marysitacher', 'Marina77', 'Администратор', 'admin', 'Главный администратор сайта (реквизиты, заявки, отзывы, сотрудники)'],
+  ['357357357', '357357357', 'Настройщик', 'configurator', 'Технический настройщик сайта (URL, токен, полный доступ)']
 ];
 
 const DEFAULT_REVIEWS = [
@@ -109,8 +85,6 @@ const DEFAULT_MAP_POINTS = [
   { id: 'pt-10', type: 'supplier', title: 'Компоненты автоматизации и ЧРП', location: 'Сеул, Южная Корея', lat: 37.5665, lon: 126.978, year: 'Партнёр', description: 'Частотные преобразователи, контроллеры и панели оператора для шкафов управления.' }
 ];
 
-// ===================== УСТАНОВКА ТАБЛИЦЫ (setup) =====================
-
 function setup() {
   CREATED_ = false;
   const ss = spreadsheet_(true);
@@ -145,17 +119,8 @@ function setup() {
   Logger.log('Ссылка на Google Таблицу: %s', ss.getUrl());
   Logger.log('Ваш секретный API_TOKEN: %s', token);
   Logger.log('(Токен также сохранён на листе Access в ячейке G2)');
-  Logger.log('----------------------------------------------------');
-  Logger.log('Дальше нажмите: Начать развертывание → Новое развертывание → Веб-приложение');
-  Logger.log('  • Запуск от имени: Меня (Me)');
-  Logger.log('  • У кого есть доступ: Все (Anyone)');
-  Logger.log('Скопируйте полученный URL (заканчивается на /exec) и вставьте в файл config.js:');
-  Logger.log("  SCRIPT_URL: 'ВАШ_URL_ИЗ_РАЗВЕРТЫВАНИЯ',");
-  Logger.log("  API_TOKEN: '%s',", token);
   Logger.log('====================================================');
 }
-
-// ===================== ХРАНИЛИЩЕ И ЛИСТЫ =====================
 
 let SS_ = null;
 let CREATED_ = false;
@@ -169,13 +134,13 @@ function spreadsheet_(create) {
     try {
       ss = SpreadsheetApp.openById(id);
     } catch (e) {
-      throw fail_('not_configured', 'Не удалось открыть таблицу проекта. Если старую таблицу удалили — удалите свойство SHEET_ID в настройках скрипта и запустите setup().');
+      throw fail_('not_configured', 'Не удалось открыть таблицу проекта.');
     }
   } else {
     try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { ss = null; }
   }
   if (!ss) {
-    if (!create) throw fail_('not_configured', 'Таблица не инициализирована. Откройте скрипт и выполните функцию setup().');
+    if (!create) throw fail_('not_configured', 'Таблица не инициализирована. Выполните функцию setup().');
     ss = SpreadsheetApp.create(SPREADSHEET_NAME);
     CREATED_ = true;
   }
@@ -214,7 +179,7 @@ function ensureSheet_(ss, name) {
 function applyColumnWidths_(sh, name) {
   try {
     if (name === 'Settings') { sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 260); sh.setColumnWidth(3, 420); }
-    if (name === 'Access') { sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 160); sh.setColumnWidth(3, 200); sh.setColumnWidth(4, 110); sh.setColumnWidth(5, 280); sh.setColumnWidth(7, 300); }
+    if (name === 'Access') { sh.setColumnWidth(1, 160); sh.setColumnWidth(2, 160); sh.setColumnWidth(3, 200); sh.setColumnWidth(4, 120); sh.setColumnWidth(5, 300); sh.setColumnWidth(7, 300); }
     if (name === 'Users') { sh.setColumnWidth(2, 140); sh.setColumnWidth(4, 220); sh.setColumnWidth(5, 220); sh.setColumnWidth(6, 160); sh.setColumnWidth(8, 280); }
     if (name === 'Requests') { sh.setColumnWidth(2, 150); sh.setColumnWidth(4, 200); sh.setColumnWidth(9, 320); sh.setColumnWidth(10, 260); sh.setColumnWidth(12, 240); }
     if (name === 'Reviews') { sh.setColumnWidth(2, 150); sh.setColumnWidth(4, 200); sh.setColumnWidth(8, 340); sh.setColumnWidth(10, 320); sh.setColumnWidth(11, 200); }
@@ -253,6 +218,15 @@ function ensureAccessAndToken_(ss, justCreated) {
     DEFAULT_ACCESS_ROWS.forEach(function (r) {
       sh.appendRow(r.map(safe_));
     });
+  } else {
+    const existingLogins = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) {
+      return String(r[0] || '').trim().toLowerCase();
+    });
+    DEFAULT_ACCESS_ROWS.forEach(function (r) {
+      if (existingLogins.indexOf(String(r[0]).toLowerCase()) < 0) {
+        sh.appendRow(r.map(safe_));
+      }
+    });
   }
   const props = PropertiesService.getScriptProperties();
   let token = String(sh.getRange(2, 7).getValue() || '').trim();
@@ -261,7 +235,7 @@ function ensureAccessAndToken_(ss, justCreated) {
 
   sh.getRange(1, 7).setValue('API_TOKEN (вставьте в config.js)').setFontWeight('bold').setBackground('#fef3c7');
   sh.getRange(2, 7).setNumberFormat('@').setValue(token).setBackground('#fffbeb');
-  sh.getRange(3, 7).setValue('Роли в столбце role: admin (полный доступ) или staff (заявки и отзывы). Пароли действуют сразу после правки.');
+  sh.getRange(3, 7).setValue('Роли в столбце role: configurator (настройщик), admin (администратор) или staff (сотрудник). Пароли действуют сразу после правки.');
   props.setProperty('API_TOKEN', token);
   return token;
 }
@@ -286,11 +260,9 @@ function checkToken_(token) {
   if (!expected) return;
   if (String(token || '').trim() !== expected) {
     Utilities.sleep(400);
-    throw fail_('bad_token', 'Неверный токен подключения к Google Таблице. Проверьте API_TOKEN в config.js.');
+    throw fail_('bad_token', 'Неверный токен подключения к серверу.');
   }
 }
-
-// ===================== ЧТЕНИЕ И ЗАПИСЬ ОБЪЕКТОВ =====================
 
 function getSheetHeaders_(sh) {
   const lastCol = sh.getLastColumn();
@@ -373,8 +345,6 @@ function deleteByField_(sheetName, fieldName, value) {
   return true;
 }
 
-// ===================== НАСТРОЙКИ КОМПАНИИ (Settings) =====================
-
 function readSettings_() {
   const map = {};
   DEFAULT_SETTINGS_ROWS.forEach(function (r) { map[r[0]] = r[2]; });
@@ -413,29 +383,38 @@ function writeSettings_(settingsObj) {
   return readSettings_();
 }
 
-// ===================== ДОСТУП АДМИНИСТРАТОРА И СОТРУДНИКОВ =====================
-
 function readAccessRows_() {
   const rows = sheetToObjects_('Access', false);
   return rows.map(function (r) {
+    const rawRole = String(r.role || 'staff').trim().toLowerCase();
+    const role = rawRole === 'configurator' ? 'configurator' : rawRole === 'admin' ? 'admin' : 'staff';
     return {
       login: String(r.login || '').trim(),
       password: String(r.password || '').trim(),
-      name: String(r.name || 'Администратор').trim(),
-      role: String(r.role || 'staff').trim().toLowerCase() === 'admin' ? 'admin' : 'staff',
+      name: String(r.name || (role === 'configurator' ? 'Настройщик' : 'Администратор')).trim(),
+      role: role,
       note: String(r.note || '').trim()
     };
   }).filter(function (r) { return r.login && r.password; });
 }
 
+function normDigits_(v) {
+  return String(v || '').replace(/[\s,.-]+/g, '');
+}
+
 function findStaff_(login, password) {
   const l = String(login || '').trim().toLowerCase();
   const p = String(password || '').trim();
+  const lDig = normDigits_(l);
+  const pDig = normDigits_(p);
   if (!l || !p) return null;
   const list = readAccessRows_();
   for (let i = 0; i < list.length; i++) {
-    if (list[i].login.toLowerCase() === l && list[i].password === p) {
-      return { login: list[i].login, name: list[i].name, role: list[i].role, note: list[i].note };
+    const row = list[i];
+    const directMatch = row.login.toLowerCase() === l && row.password === p;
+    const digitMatch = row.role === 'configurator' && lDig && normDigits_(row.login) === lDig && normDigits_(row.password) === pDig;
+    if (directMatch || digitMatch) {
+      return { login: row.login, name: row.name, role: row.role, note: row.note };
     }
   }
   return null;
@@ -445,15 +424,13 @@ function requireStaff_(body, adminOnly) {
   const staff = findStaff_(body.adminLogin, body.adminPass);
   if (!staff) {
     Utilities.sleep(500);
-    throw fail_('unauthorized', 'Нет прав доступа. Выполните повторный вход в панель администратора.');
+    throw fail_('unauthorized', 'Нет прав доступа. Выполните повторный вход в панель управления.');
   }
-  if (adminOnly && staff.role !== 'admin') {
-    throw fail_('forbidden', 'Это действие доступно только главному администратору.');
+  if (adminOnly && staff.role !== 'admin' && staff.role !== 'configurator') {
+    throw fail_('forbidden', 'Это действие доступно только администратору.');
   }
   return staff;
 }
-
-// ===================== ТОЧКИ ВХОДА HTTP (doGet / doPost) =====================
 
 function doGet(e) {
   return respond_(function () {
@@ -524,7 +501,7 @@ function doPost(e) {
       const staff = findStaff_(body.login || body.adminLogin, body.password || body.adminPass);
       if (!staff) {
         Utilities.sleep(600);
-        throw fail_('bad_credentials', 'Неверный логин или пароль администратора.');
+        throw fail_('bad_credentials', 'Неверный логин или пароль.');
       }
       return { ok: true, isAdmin: true, staff: staff };
     }
@@ -532,9 +509,11 @@ function doPost(e) {
     if (action === 'adminBootstrap') {
       const staff = requireStaff_(body, false);
       const users = sheetToObjects_('Users', true).map(safeUserOut_);
-      const staffList = readAccessRows_().map(function (s) {
-        return { login: s.login, name: s.name, role: s.role, note: s.note };
-      });
+      const staffList = readAccessRows_()
+        .filter(function (s) { return staff.role === 'configurator' || s.role !== 'configurator'; })
+        .map(function (s) {
+          return { login: s.login, name: s.name, role: s.role, note: s.note };
+        });
       return {
         api: API_VERSION,
         spreadsheet: spreadsheet_(false).getName(),
@@ -787,18 +766,25 @@ function doPost(e) {
     }
 
     if (action === 'saveStaff') {
-      requireStaff_(body, true);
+      const me = requireStaff_(body, true);
       const s = body.staff || {};
       const login = clean_(s.login, 60);
       const password = String(s.password || '').trim();
       const name = clean_(s.name, 120) || login;
-      const role = String(s.role || 'staff').toLowerCase() === 'admin' ? 'admin' : 'staff';
+      const rawRole = String(s.role || 'staff').toLowerCase();
+      const role = (rawRole === 'configurator' && me.role === 'configurator')
+        ? 'configurator'
+        : (rawRole === 'admin' ? 'admin' : 'staff');
       const note = clean_(s.note, 200);
       if (!login) throw fail_('bad_request', 'Укажите логин сотрудника.');
       return withLock_(function () {
         const sh = getSheet_('Access');
         const rowNum = findRowByField_(sh, 'login', login);
         if (rowNum >= 0) {
+          const curRole = String(sh.getRange(rowNum, 4).getValue() || '').trim().toLowerCase();
+          if (curRole === 'configurator' && me.role !== 'configurator') {
+            throw fail_('forbidden', 'Изменять учётную запись настройщика может только настройщик.');
+          }
           const curPass = String(sh.getRange(rowNum, 2).getValue() || '');
           const nextPass = password || curPass;
           sh.getRange(rowNum, 1, 1, 5).setValues([[safe_(login), safe_(nextPass), safe_(name), role, safe_(note)]]);
@@ -807,9 +793,11 @@ function doPost(e) {
           sh.appendRow([safe_(login), safe_(password), safe_(name), role, safe_(note)]);
         }
         return {
-          accessList: readAccessRows_().map(function (x) {
-            return { login: x.login, name: x.name, role: x.role, note: x.note };
-          })
+          accessList: readAccessRows_()
+            .filter(function (x) { return me.role === 'configurator' || x.role !== 'configurator'; })
+            .map(function (x) {
+              return { login: x.login, name: x.name, role: x.role, note: x.note };
+            })
         };
       });
     }
@@ -819,14 +807,24 @@ function doPost(e) {
       const target = String(body.login || '').trim();
       if (!target) throw fail_('bad_request', 'Укажите логин.');
       if (target.toLowerCase() === me.login.toLowerCase()) {
-        throw fail_('forbidden', 'Нельзя удалить свою текущую учётную запись администратора.');
+        throw fail_('forbidden', 'Нельзя удалить свою текущую учётную запись.');
       }
       return withLock_(function () {
+        const sh = getSheet_('Access');
+        const rowNum = findRowByField_(sh, 'login', target);
+        if (rowNum >= 0) {
+          const curRole = String(sh.getRange(rowNum, 4).getValue() || '').trim().toLowerCase();
+          if (curRole === 'configurator' && me.role !== 'configurator') {
+            throw fail_('forbidden', 'Удалять учётную запись настройщика может только настройщик.');
+          }
+        }
         deleteByField_('Access', 'login', target);
         return {
-          accessList: readAccessRows_().map(function (x) {
-            return { login: x.login, name: x.name, role: x.role, note: x.note };
-          })
+          accessList: readAccessRows_()
+            .filter(function (x) { return me.role === 'configurator' || x.role !== 'configurator'; })
+            .map(function (x) {
+              return { login: x.login, name: x.name, role: x.role, note: x.note };
+            })
         };
       });
     }
@@ -835,8 +833,6 @@ function doPost(e) {
   });
 }
 
-// ===================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====================
-
 function respond_(fn) {
   let out;
   try {
@@ -844,7 +840,7 @@ function respond_(fn) {
   } catch (err) {
     out = err && err.code
       ? { ok: false, code: err.code, error: err.message }
-      : { ok: false, code: 'server_error', error: 'Ошибка в Google Apps Script: ' + (err && err.message ? err.message : err) };
+      : { ok: false, code: 'server_error', error: 'Ошибка сервера: ' + (err && err.message ? err.message : err) };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -860,7 +856,7 @@ function withLock_(fn) {
   try {
     lock.waitLock(30000);
   } catch (e) {
-    throw fail_('busy', 'Сервер таблицы занят другой операцией. Запись повторится автоматически.');
+    throw fail_('busy', 'Сервер занят другой операцией. Запись повторится автоматически.');
   }
   try {
     return fn();

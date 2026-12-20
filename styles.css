@@ -148,6 +148,11 @@ button {
   gap: 6px;
 }
 
+.ks-sync-group[hidden],
+.ks-sync-chip[hidden] {
+  display: none !important;
+}
+
 .ks-sync-chip {
   display: inline-flex;
   align-items: center;
