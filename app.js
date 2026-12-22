@@ -13,6 +13,7 @@ const KSApp = (() => {
     cachePublic: 'ks_cache_public_v2',
     cacheAdmin: 'ks_cache_admin_v2',
     queueFallback: 'ks_queue_fallback_v2',
+    hasQueuedOps: 'ks_has_queued_ops_v2',
     localUsers: 'ks_demo_users_v2',
     localRequests: 'ks_demo_requests_v2',
     localReviews: 'ks_demo_reviews_v2',
@@ -659,6 +660,7 @@ const KSApp = (() => {
 
   async function qAdd(op) {
     queue.push(op);
+    safeStorageSet(KEYS.hasQueuedOps, '1');
     try {
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     } catch {}
@@ -670,12 +672,16 @@ const KSApp = (() => {
   async function qDrop(opId) {
     queue = queue.filter(x => x.opId !== opId);
     await qdb.del(opId);
+    if (!queue.length) safeStorageSet(KEYS.hasQueuedOps, '0');
     renderSyncWidgets();
     renderQueueModal();
   }
 
   async function qInit() {
     if (!getGasUrl()) return;
+    if (safeStorageGet(KEYS.hasQueuedOps) === '0' && !safeStorageGet(KEYS.queueFallback)) {
+      return;
+    }
     const saved = await qdb.all();
     saved.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(it => {
       if (!it || !it.opId || queue.some(x => x.opId === it.opId)) return;
@@ -686,6 +692,7 @@ const KSApp = (() => {
       }
       queue.push(it);
     });
+    safeStorageSet(KEYS.hasQueuedOps, queue.length ? '1' : '0');
     renderSyncWidgets();
     if (queue.length) qRun();
   }
@@ -828,6 +835,14 @@ const KSApp = (() => {
   async function syncNow(silent = false, force = false) {
     if (!getGasUrl()) {
       setSyncState('local');
+      applyCompanySettings(memCache.settings);
+      return memCache;
+    }
+    const isAdmPage = /admin\.html/i.test(window.location.pathname) && isAdminAuthenticated();
+    // Если публичный кэш совсем свежий (обновлён < 45 с назад при переходе между страницами), не дёргаем сервер повторно
+    if (!force && !isAdmPage && cacheAt && (Date.now() - cacheAt < 45000)) {
+      lastSyncAt = cacheAt;
+      setSyncState('live');
       applyCompanySettings(memCache.settings);
       return memCache;
     }
@@ -1548,7 +1563,10 @@ const KSApp = (() => {
 
   // ===================== UI ИНДИКАТОРЫ СВЯЗИ И БУФЕРА (как в AVR) =====================
 
-  function ensureSyncDom() {
+  function ensureSyncDom(needModal = false) {
+    // Для обычных посетителей не создаём лишние DOM-узлы индикатора и модалки буфера
+    if (!isAdminAuthenticated() && !needModal) return;
+
     // 1. Встраиваем индикатор связи и чип буфера в шапку сайта (видны ТОЛЬКО после входа администратора / настройщика)
     const actions = document.querySelector('.header-actions');
     if (actions && !document.getElementById('ksSyncGroup')) {
@@ -1580,8 +1598,8 @@ const KSApp = (() => {
       document.getElementById('ksQueueChip').addEventListener('click', openQueueModal);
     }
 
-    // 2. Модальное окно просмотра и управления буфером отправки
-    if (!document.getElementById('ksQueueModal')) {
+    // 2. Модальное окно просмотра и управления буфером отправки (создаётся по требованию)
+    if (needModal && !document.getElementById('ksQueueModal')) {
       const wrap = document.createElement('div');
       wrap.innerHTML = `
         <div class="modal-backdrop" id="ksQueueModal" role="dialog" aria-modal="true" aria-labelledby="ksQueueModalTitle">
@@ -1609,7 +1627,7 @@ const KSApp = (() => {
   }
 
   function openQueueModal() {
-    ensureSyncDom();
+    ensureSyncDom(true);
     renderQueueModal();
     document.getElementById('ksQueueModal').classList.add('open');
   }
@@ -1665,6 +1683,9 @@ const KSApp = (() => {
   }
 
   function renderSyncWidgets() {
+    if (isAdminAuthenticated() && !document.getElementById('ksSyncGroup')) {
+      ensureSyncDom(false);
+    }
     const syncGroup = document.getElementById('ksSyncGroup');
     if (syncGroup) {
       syncGroup.hidden = !isAdminAuthenticated();
@@ -1848,11 +1869,15 @@ const KSApp = (() => {
     }
   }
 
-  function initAuthUI() {
+  let authDomBound = false;
+
+  function bindAuthModalsOnce() {
+    if (authDomBound) return;
+    authDomBound = true;
     ensureAuthModalDom();
+
     const authModal = document.getElementById('authModal');
     const profileModal = document.getElementById('profileModal');
-    const headerAuthBtn = document.getElementById('headerAuthBtn');
     const closeAuthModal = document.getElementById('closeAuthModal');
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
@@ -1868,46 +1893,6 @@ const KSApp = (() => {
       modalTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
       loginForm.style.display = tab === 'login' ? 'grid' : 'none';
       registerForm.style.display = tab === 'register' ? 'grid' : 'none';
-    }
-
-    function openAuthModal(tab = 'login') {
-      authAlert.className = 'alert';
-      switchTab(tab);
-      authModal.classList.add('open');
-      const firstInput = tab === 'login'
-        ? document.getElementById('loginUsername')
-        : document.getElementById('regLogin');
-      if (firstInput) setTimeout(() => firstInput.focus(), 40);
-    }
-
-    async function openProfileModal() {
-      const user = getCurrentUser();
-      if (!user) { openAuthModal('login'); return; }
-      document.getElementById('profileLoginSub').textContent = `Логин: ${user.login}`;
-      document.getElementById('profFio').value = user.fio || '';
-      document.getElementById('profCompany').value = user.company || '';
-      document.getElementById('profPhone').value = user.phone || '';
-      document.getElementById('profEmail').value = user.email || '';
-      document.getElementById('profRequisites').value = user.requisites || '';
-      document.getElementById('profileAlert').className = 'alert';
-      profileModal.classList.add('open');
-
-      const box = document.getElementById('profileMyRequests');
-      box.innerHTML = '<span style="color:var(--text-muted);">Загрузка ваших заявок…</span>';
-      const mine = await getMyRequests();
-      if (!mine.length) {
-        box.innerHTML = '<span style="color:var(--text-muted);">Вы ещё не отправляли заявок.</span>';
-      } else {
-        box.innerHTML = mine.map(r => `
-          <div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;">
-            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
-              <strong>${escapeHtml(r.createdAt || '')}</strong>
-              <span class="pill-status pill-blue">${escapeHtml(r.status || 'Новая')}</span>
-            </div>
-            <div>${escapeHtml(r.message || '')}</div>
-          </div>
-        `).join('');
-      }
     }
 
     modalTabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
@@ -1951,19 +1936,6 @@ const KSApp = (() => {
         if (qm) qm.classList.remove('open');
       }
     });
-
-    if (headerAuthBtn) {
-      const updateHeaderBtn = () => {
-        const user = getCurrentUser();
-        headerAuthBtn.textContent = user ? `${user.login} (Кабинет)` : 'Войти / Регистрация';
-      };
-      headerAuthBtn.addEventListener('click', () => {
-        if (getCurrentUser()) openProfileModal();
-        else openAuthModal('login');
-      });
-      window.addEventListener('ks:auth-changed', updateHeaderBtn);
-      updateHeaderBtn();
-    }
 
     loginForm.addEventListener('submit', async e => {
       e.preventDefault();
@@ -2020,6 +1992,69 @@ const KSApp = (() => {
       }
     });
 
+    bindAuthModalsOnce.switchTab = switchTab;
+  }
+
+  function initAuthUI() {
+    function openAuthModal(tab = 'login') {
+      bindAuthModalsOnce();
+      const authModal = document.getElementById('authModal');
+      const authAlert = document.getElementById('authAlert');
+      authAlert.className = 'alert';
+      bindAuthModalsOnce.switchTab(tab);
+      authModal.classList.add('open');
+      const firstInput = tab === 'login'
+        ? document.getElementById('loginUsername')
+        : document.getElementById('regLogin');
+      if (firstInput) setTimeout(() => firstInput.focus(), 40);
+    }
+
+    async function openProfileModal() {
+      const user = getCurrentUser();
+      if (!user) { openAuthModal('login'); return; }
+      bindAuthModalsOnce();
+      const profileModal = document.getElementById('profileModal');
+      document.getElementById('profileLoginSub').textContent = `Логин: ${user.login}`;
+      document.getElementById('profFio').value = user.fio || '';
+      document.getElementById('profCompany').value = user.company || '';
+      document.getElementById('profPhone').value = user.phone || '';
+      document.getElementById('profEmail').value = user.email || '';
+      document.getElementById('profRequisites').value = user.requisites || '';
+      document.getElementById('profileAlert').className = 'alert';
+      profileModal.classList.add('open');
+
+      const box = document.getElementById('profileMyRequests');
+      box.innerHTML = '<span style="color:var(--text-muted);">Загрузка ваших заявок…</span>';
+      const mine = await getMyRequests();
+      if (!mine.length) {
+        box.innerHTML = '<span style="color:var(--text-muted);">Вы ещё не отправляли заявок.</span>';
+      } else {
+        box.innerHTML = mine.map(r => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <strong>${escapeHtml(r.createdAt || '')}</strong>
+              <span class="pill-status pill-blue">${escapeHtml(r.status || 'Новая')}</span>
+            </div>
+            <div>${escapeHtml(r.message || '')}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    const headerAuthBtn = document.getElementById('headerAuthBtn');
+    if (headerAuthBtn) {
+      const updateHeaderBtn = () => {
+        const user = getCurrentUser();
+        headerAuthBtn.textContent = user ? `${user.login} (Кабинет)` : 'Войти / Регистрация';
+      };
+      headerAuthBtn.addEventListener('click', () => {
+        if (getCurrentUser()) openProfileModal();
+        else openAuthModal('login');
+      });
+      window.addEventListener('ks:auth-changed', updateHeaderBtn);
+      updateHeaderBtn();
+    }
+
     window.openAuthModal = openAuthModal;
     window.openProfileModal = openProfileModal;
     return { openAuthModal, openProfileModal };
@@ -2060,15 +2095,23 @@ const KSApp = (() => {
     }
   }, 30000);
 
-  // Запускаем чтение очереди из IndexedDB и первичную синхронизацию после загрузки DOM
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
+  // Запускаем чтение очереди и фоновую синхронизацию после первой отрисовки страницы, чтобы не задерживать рендер
+  function scheduleStartupSync() {
+    const run = () => {
       qInit();
       syncNow(true);
-    });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 350 });
+    } else {
+      setTimeout(run, 40);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleStartupSync);
   } else {
-    qInit();
-    syncNow(true);
+    scheduleStartupSync();
   }
 
   return {
