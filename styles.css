@@ -69,9 +69,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 120;
-  background: rgba(11, 17, 32, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #0b1120;
   border-bottom: 1px solid var(--border-dark);
 }
 
@@ -687,9 +685,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: rgba(2, 6, 23, 0.74);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(2, 6, 23, 0.78);
   display: none;
   align-items: center;
   justify-content: center;

@@ -35,8 +35,6 @@
       <stop offset="60%" stop-color="#7dd3fc" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
     </linearGradient>
-    <filter id="blurSoft"><feGaussianBlur stdDeviation="12"/></filter>
-    <filter id="blurMist"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
 
   <rect width="1280" height="720" fill="url(#bg)"/>
@@ -47,9 +45,9 @@
   </g>
   <rect x="260" y="65" width="240" height="8" rx="4" fill="#bae6fd" opacity="0.85"/>
   <rect x="760" y="65" width="260" height="8" rx="4" fill="#bae6fd" opacity="0.85"/>
-  <ellipse cx="380" cy="70" rx="180" ry="38" fill="url(#cyanAura)" filter="url(#blurSoft)"/>
-  <ellipse cx="900" cy="360" rx="280" ry="200" fill="url(#cyanAura)" filter="url(#blurSoft)"/>
-  <ellipse cx="360" cy="400" rx="220" ry="150" fill="url(#amberAura)" filter="url(#blurSoft)"/>
+  <ellipse cx="380" cy="70" rx="195" ry="46" fill="url(#cyanAura)"/>
+  <ellipse cx="900" cy="360" rx="300" ry="215" fill="url(#cyanAura)"/>
+  <ellipse cx="360" cy="400" rx="235" ry="165" fill="url(#amberAura)"/>
 
   <polygon points="0,510 1280,510 1280,720 0,720" fill="url(#floor)"/>
   <line x1="0" y1="510" x2="1280" y2="510" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
@@ -78,7 +76,7 @@
     <line x1="138" y1="22" x2="147" y2="14" stroke="#dc2626" stroke-width="2.5"/>
     <circle cx="258" cy="22" r="16" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
     <line x1="258" y1="22" x2="267" y2="15" stroke="#dc2626" stroke-width="2.5"/>
-    <rect x="40" y="352" width="380" height="70" fill="url(#waterGlow)" opacity="0.14" filter="url(#blurSoft)"/>
+    <rect x="40" y="352" width="380" height="70" fill="url(#waterGlow)" opacity="0.12"/>
   </g>
 
   <g transform="translate(690,210)">
@@ -86,18 +84,18 @@
     <path d="M55,295 L55,62 L102,24 L378,24 L425,62 L425,295" fill="none" stroke="#38bdf8" stroke-width="4" opacity="0.85"/>
     <line x1="72" y1="85" x2="72" y2="270" stroke="#facc15" stroke-width="4" opacity="0.8"/>
     <line x1="408" y1="85" x2="408" y2="270" stroke="#facc15" stroke-width="4" opacity="0.8"/>
-    <polygon points="150,35 85,275 215,275" fill="url(#sprayCone)" filter="url(#blurMist)"/>
-    <polygon points="240,35 165,275 315,275" fill="url(#sprayCone)" filter="url(#blurMist)"/>
-    <polygon points="330,35 265,275 395,275" fill="url(#sprayCone)" filter="url(#blurMist)"/>
+    <polygon points="150,35 85,275 215,275" fill="url(#sprayCone)"/>
+    <polygon points="240,35 165,275 315,275" fill="url(#sprayCone)"/>
+    <polygon points="330,35 265,275 395,275" fill="url(#sprayCone)"/>
     <path d="M120,255 L124,205 Q130,185 154,176 L178,136 Q192,122 240,122 Q288,122 302,136 L326,176 Q350,185 356,205 L360,255 Q360,272 342,275 L138,275 Q120,272 120,255 Z" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
     <path d="M180,142 Q240,134 300,142 L316,178 L164,178 Z" fill="#0f2942" stroke="#7dd3fc" stroke-opacity="0.4"/>
     <rect x="192" y="212" width="96" height="36" rx="8" fill="#09111f" stroke="#475569"/>
     <ellipse cx="152" cy="212" rx="22" ry="8" fill="#e0f2fe"/>
     <ellipse cx="328" cy="212" rx="22" ry="8" fill="#e0f2fe"/>
-    <ellipse cx="152" cy="212" rx="40" ry="18" fill="#38bdf8" opacity="0.35" filter="url(#blurMist)"/>
-    <ellipse cx="328" cy="212" rx="40" ry="18" fill="#38bdf8" opacity="0.35" filter="url(#blurMist)"/>
+    <ellipse cx="152" cy="212" rx="40" ry="18" fill="url(#cyanAura)" opacity="0.55"/>
+    <ellipse cx="328" cy="212" rx="40" ry="18" fill="url(#cyanAura)" opacity="0.55"/>
     <rect x="128" y="264" width="38" height="32" rx="6" fill="#070b14"/>
     <rect x="314" y="264" width="38" height="32" rx="6" fill="#070b14"/>
-    <ellipse cx="240" cy="335" rx="160" ry="26" fill="#38bdf8" opacity="0.18" filter="url(#blurSoft)"/>
+    <ellipse cx="240" cy="335" rx="160" ry="26" fill="url(#cyanAura)" opacity="0.32"/>
   </g>
 </svg>

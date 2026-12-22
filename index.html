@@ -6,11 +6,12 @@
   <title>Комплексные сети — Технологическое оборудование, автомойки, водоподготовка и очистка стоков</title>
   <meta name="description" content="ООО «Комплексные сети»: мойки высокого давления Kärcher и аналоги для легковых и грузовых авто, водоподготовка, очистка сточных вод, прачечные сооружения и промышленная автоматизация." />
   <meta property="og:title" content="ООО «Комплексные сети» — Автомойки, водоподготовка и очистка стоков" />
-  <meta property="og:description" content="Проектирование и поставка технологического оборудования под ключ, спутниковая 3D-карта объектов и интерактивная 3D-модель моечного комплекса." />
+  <meta property="og:description" content="Проектирование и поставка технологического оборудования под ключ, интерактивная карта объектов и схема моечного комплекса." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preload" as="image" href="assets/hero-complex.svg" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <style>
     /* Hero with realistic industrial architectural backdrop */
     .hero {
@@ -29,7 +30,6 @@
       object-fit: cover;
       object-position: center;
       opacity: 0.42;
-      transform: scale(1.02);
       pointer-events: none;
     }
 
@@ -88,21 +88,18 @@
     .hero-tag {
       font-size: 0.82rem;
       color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 6px 11px;
       border-radius: 8px;
-      backdrop-filter: blur(6px);
     }
 
     .hero-panel {
-      background: rgba(11, 17, 32, 0.82);
+      background: rgba(11, 17, 32, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 20px;
       padding: 26px;
       box-shadow: var(--shadow-lg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
     }
 
     .hero-panel-title {
@@ -579,7 +576,7 @@
         <a href="#directions" class="active">Направления</a>
         <a href="#configurator">Подбор</a>
         <a href="map.html">Карта поставок</a>
-        <a href="3d-tour.html">3D-объект</a>
+        <a href="3d-tour.html">Схема комплекса</a>
         <a href="#reviews">Отзывы</a>
         <a href="#contacts">Контакты</a>
       </nav>
@@ -610,8 +607,8 @@
         </p>
         <div class="hero-actions">
           <a href="#configurator" class="btn btn-accent">Подобрать конфигурацию</a>
-          <a href="3d-tour.html" class="btn btn-outline-light">Открыть 3D-объект</a>
-          <a href="map.html" class="btn btn-outline-light">Спутниковая карта 3D</a>
+          <a href="3d-tour.html" class="btn btn-outline-light">Схема комплекса</a>
+          <a href="map.html" class="btn btn-outline-light">Карта поставок</a>
         </div>
         <div class="hero-tags">
           <span class="hero-tag">АВД Kärcher HD / HDS</span>
@@ -650,20 +647,20 @@
     <div class="showcase-grid">
       <a href="map.html" class="showcase-card">
         <div>
-          <span class="badge" style="margin-bottom:8px;">Спутниковый 3D-глобус Земли</span>
+          <span class="badge" style="margin-bottom:8px;">География работ и поставок</span>
           <h3>Карта выполненных работ и поставок</h3>
-          <p>Высокодетализированная спутниковая Земля с приближением до городов, жёлтыми объектами и зелёными поставщиками.</p>
+          <p>Быстрая векторная карта объектов по России и стран-поставщиков оборудования с фильтрацией по направлениям.</p>
         </div>
         <span class="btn btn-accent btn-sm">Открыть →</span>
       </a>
 
       <a href="3d-tour.html" class="showcase-card">
         <div>
-          <span class="badge" style="margin-bottom:8px;">Интерактивная 3D-сцена</span>
-          <h3>3D-визуализация моечного комплекса</h3>
-          <p>Реалистичная модель мойки в разрезе: портальная арка, очистные сооружения, фильтры, АВД и шкаф ПЛК.</p>
+          <span class="badge" style="margin-bottom:8px;">Технологический цикл</span>
+          <h3>Интерактивная схема моечного комплекса</h3>
+          <p>Наглядная схема комплекса в разрезе: портальная мойка, отстойник, флотация, фильтры, АВД и шкаф ПЛК.</p>
         </div>
-        <span class="btn btn-primary btn-sm">Смотреть 3D →</span>
+        <span class="btn btn-primary btn-sm">Смотреть схему →</span>
       </a>
     </div>
   </div>
@@ -983,15 +980,16 @@
       <div class="footer-links">
         <a href="#directions">Направления</a>
         <a href="map.html">Карта поставок</a>
-        <a href="3d-tour.html">3D-объект</a>
+        <a href="3d-tour.html">Схема комплекса</a>
         <a href="#contacts">Контакты</a>
       </div>
     </div>
   </footer>
 
-  <script src="config.js?v=1"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=1" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script>
+    window.addEventListener('DOMContentLoaded', () => {
     KSApp.initNavigation();
     KSApp.initAuthUI();
 
@@ -1208,6 +1206,7 @@
 
     window.addEventListener('ks:data-updated', loadReviews);
     loadReviews();
+    });
   </script>
 </body>
 </html>

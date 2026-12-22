@@ -17,7 +17,6 @@
       <stop offset="60%" stop-color="#7dd3fc" stop-opacity="0.35"/>
       <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
     </linearGradient>
-    <filter id="mist"><feGaussianBlur stdDeviation="4.5"/></filter>
   </defs>
   <rect width="760" height="305" fill="url(#hallWall)"/>
   <rect x="95" y="16" width="90" height="10" rx="3" fill="#e0f2fe"/>
@@ -49,12 +48,12 @@
     <rect x="155" y="42" width="460" height="24" rx="4" fill="url(#galv)" stroke="#475569" stroke-width="2"/>
     <rect x="155" y="42" width="26" height="315" fill="url(#galv)" stroke="#475569" stroke-width="2"/>
     <rect x="589" y="42" width="26" height="315" fill="url(#galv)" stroke="#475569" stroke-width="2"/>
-    <polygon points="240,66 185,245 295,245" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="340,66 285,245 395,245" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="440,66 385,245 495,245" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="540,66 485,245 595,245" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="220,375 180,320 260,320" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="410,375 370,320 450,320" fill="url(#jet)" filter="url(#mist)"/>
-    <polygon points="550,375 510,320 590,320" fill="url(#jet)" filter="url(#mist)"/>
+    <polygon points="240,66 185,245 295,245" fill="url(#jet)"/>
+    <polygon points="340,66 285,245 395,245" fill="url(#jet)"/>
+    <polygon points="440,66 385,245 495,245" fill="url(#jet)"/>
+    <polygon points="540,66 485,245 595,245" fill="url(#jet)"/>
+    <polygon points="220,375 180,320 260,320" fill="url(#jet)"/>
+    <polygon points="410,375 370,320 450,320" fill="url(#jet)"/>
+    <polygon points="550,375 510,320 590,320" fill="url(#jet)"/>
   </g>
 </svg>

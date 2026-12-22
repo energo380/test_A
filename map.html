@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Карта поставок и проектов 3D — Комплексные сети</title>
-  <meta name="description" content="Интерактивная спутниковая 3D-карта Земли с выполненными проектами и странами-поставщиками оборудования ООО «Комплексные сети»." />
+  <title>Карта поставок и проектов — Комплексные сети</title>
+  <meta name="description" content="Интерактивная карта выполненных проектов и стран-поставщиков оборудования ООО «Комплексные сети»." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <style>
     body {
-      background: #040814;
+      background: #060d1a;
       color: #fff;
     }
 
     .map-page {
       padding: 28px 0 56px;
       background:
-        radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.14), transparent 46%),
-        radial-gradient(circle at 82% 78%, rgba(250, 204, 21, 0.08), transparent 42%),
-        #040814;
+        radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.11), transparent 44%),
+        radial-gradient(circle at 82% 80%, rgba(250, 204, 21, 0.06), transparent 40%),
+        #060d1a;
       min-height: calc(100vh - 74px);
     }
 
@@ -35,7 +34,7 @@
     }
 
     .map-top h1 {
-      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-size: clamp(1.5rem, 2.7vw, 2.2rem);
       font-weight: 800;
       margin-top: 8px;
       line-height: 1.2;
@@ -61,25 +60,24 @@
       gap: 8px;
       padding: 9px 15px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       color: #f1f5f9;
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      transition: border-color 0.18s, background 0.18s;
     }
 
     .legend-item:hover {
       border-color: rgba(125, 211, 252, 0.65);
-      background: rgba(30, 41, 59, 0.95);
+      background: #1e293b;
     }
 
     .legend-item.active {
       border-color: var(--cyan);
       background: rgba(2, 132, 199, 0.28);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
     }
 
     .dot {
@@ -90,8 +88,8 @@
       flex-shrink: 0;
     }
 
-    .dot-yellow { background: #facc15; box-shadow: 0 0 10px #facc15; }
-    .dot-green { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot-yellow { background: #facc15; }
+    .dot-green { background: #22c55e; }
 
     .map-layout {
       display: grid;
@@ -100,23 +98,152 @@
       align-items: stretch;
     }
 
-    .globe-stage {
+    .map-stage {
       position: relative;
-      height: 640px;
+      height: 600px;
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      background: radial-gradient(circle at center, #08152c 0%, #02050d 78%);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      background: linear-gradient(180deg, #071326 0%, #040b18 100%);
       box-shadow: var(--shadow-lg);
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
     }
 
-    #earthMap { width: 100%; height: 100%; }
+    .map-stage.dragging {
+      cursor: grabbing;
+    }
+
+    #vectorMapSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .land-world {
+      fill: #0f2038;
+      stroke: #1e3a5f;
+      stroke-width: 0.7;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .land-russia {
+      fill: #152e4f;
+      stroke: #38bdf8;
+      stroke-opacity: 0.55;
+      stroke-width: 1.1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .grid-line {
+      stroke: rgba(148, 163, 184, 0.11);
+      stroke-width: 0.7;
+      stroke-dasharray: 3 4;
+      fill: none;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .supply-arc {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 1.6;
+      stroke-opacity: 0.55;
+      stroke-dasharray: 5 4;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .supply-arc.highlight {
+      stroke: #facc15;
+      stroke-width: 2.2;
+      stroke-opacity: 0.92;
+    }
+
+    .region-watermark {
+      fill: rgba(148, 163, 184, 0.22);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .markers-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .ks-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .ks-pin:hover,
+    .ks-pin.selected {
+      z-index: 8;
+    }
+
+    .ks-pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .ks-pin.work .ks-pin-dot {
+      background: #facc15;
+    }
+
+    .ks-pin.supplier .ks-pin-dot {
+      background: #22c55e;
+    }
+
+    .ks-pin:hover .ks-pin-dot,
+    .ks-pin.selected .ks-pin-dot {
+      transform: scale(1.32);
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.28), 0 3px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .ks-pin-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(7, 15, 30, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      font-size: 0.73rem;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .ks-pin:hover .ks-pin-tag,
+    .ks-pin.selected .ks-pin-tag {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
 
     .map-toolbar-top {
       position: absolute;
       top: 14px;
       left: 14px;
-      right: 54px;
+      right: 14px;
       z-index: 6;
       display: flex;
       flex-wrap: wrap;
@@ -128,143 +255,120 @@
 
     .map-chip {
       pointer-events: auto;
-      background: rgba(4, 10, 24, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(6, 13, 26, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       padding: 7px 12px;
       border-radius: 10px;
       font-size: 0.79rem;
-      color: #e2e8f0;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      color: #cbd5e1;
     }
 
-    .layer-switcher {
+    .zoom-controls {
       pointer-events: auto;
       display: inline-flex;
-      gap: 4px;
-      background: rgba(4, 10, 24, 0.85);
+      gap: 5px;
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 4px;
-      border-radius: 11px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-
-    .layer-btn {
-      padding: 6px 11px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .layer-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-    .layer-btn.active { background: var(--primary); color: #fff; }
-
-    .globe-controls {
-      position: absolute;
-      bottom: 16px;
-      left: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      z-index: 6;
-    }
-
-    .globe-controls .btn {
-      background: rgba(4, 10, 24, 0.84);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-
-    .globe-controls .btn:hover {
-      background: rgba(2, 132, 199, 0.45);
-      border-color: var(--cyan);
-    }
-
-    .ks-marker {
-      position: relative;
-      width: 24px;
-      height: 24px;
+      background: rgba(6, 13, 26, 0.92);
+      color: #f8fafc;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
 
-    .ks-marker-pulse {
+    .zoom-btn:hover {
+      background: var(--primary);
+      border-color: var(--cyan);
+    }
+
+    .map-controls-bottom {
       position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      animation: ksPulse 2.2s ease-out infinite;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      z-index: 6;
+      pointer-events: none;
     }
 
-    .ks-marker-core {
-      position: relative;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-      transition: transform 0.18s ease;
+    .preset-btn {
+      pointer-events: auto;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(6, 13, 26, 0.92);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .ks-marker:hover .ks-marker-core,
-    .ks-marker.selected .ks-marker-core { transform: scale(1.32); }
-    .ks-marker.work .ks-marker-core { background: #facc15; }
-    .ks-marker.work .ks-marker-pulse { background: rgba(250, 204, 21, 0.55); }
-    .ks-marker.supplier .ks-marker-core { background: #22c55e; }
-    .ks-marker.supplier .ks-marker-pulse { background: rgba(34, 197, 94, 0.55); }
-
-    @keyframes ksPulse {
-      0% { transform: scale(0.7); opacity: 0.9; }
-      100% { transform: scale(2.35); opacity: 0; }
+    .preset-btn:hover,
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--cyan);
+      color: #fff;
     }
 
-    .maplibregl-popup-content {
-      background: rgba(11, 17, 32, 0.96) !important;
-      color: #f8fafc !important;
+    .map-popup {
+      position: absolute;
+      top: 58px;
+      right: 14px;
+      z-index: 7;
+      width: 280px;
+      background: rgba(11, 18, 34, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px !important;
-      padding: 14px 16px !important;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
-      max-width: 290px;
-      font-family: inherit;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      display: none;
     }
 
-    .maplibregl-popup-tip {
-      border-top-color: rgba(11, 17, 32, 0.96) !important;
-      border-bottom-color: rgba(11, 17, 32, 0.96) !important;
+    .map-popup.open {
+      display: block;
     }
 
-    .maplibregl-popup-close-button {
-      color: #94a3b8 !important;
-      font-size: 18px !important;
-      padding: 4px 8px !important;
+    .map-popup-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.15rem;
+      cursor: pointer;
+      line-height: 1;
     }
 
-    .maplibregl-popup-close-button:hover { color: #fff !important; background: transparent !important; }
-    .popup-title { font-weight: 700; font-size: 0.96rem; margin: 6px 0 4px; color: #fff; }
+    .map-popup-close:hover { color: #fff; }
+    .popup-title { font-weight: 700; font-size: 0.95rem; margin: 7px 0 3px; color: #fff; }
     .popup-loc { font-size: 0.78rem; color: #7dd3fc; margin-bottom: 6px; }
-    .popup-desc { font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; }
+    .popup-desc { font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; }
 
     .side-panel {
-      background: rgba(15, 23, 42, 0.9);
+      background: #0f172a;
       border: 1px solid var(--border-dark);
       border-radius: 20px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 16px;
-      max-height: 640px;
+      max-height: 600px;
     }
 
     .selected-card {
       background: rgba(2, 132, 199, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      border: 1px solid rgba(56, 189, 248, 0.36);
       border-radius: 14px;
       padding: 16px;
     }
@@ -281,37 +385,24 @@
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(148, 163, 184, 0.18);
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      transition: border-color 0.16s, background 0.16s;
     }
 
     .point-item:hover,
     .point-item.active {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.16);
       border-color: var(--cyan);
     }
 
     .point-item-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.91rem; color: #f8fafc; }
     .point-item-loc { font-size: 0.79rem; color: var(--text-light-muted); margin-top: 3px; }
 
-    .map-loader {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: rgba(4, 8, 20, 0.82);
-      z-index: 10;
-      color: #7dd3fc;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: opacity 0.35s ease;
-    }
-
-    .map-loader.hidden { opacity: 0; pointer-events: none; }
-
     @media (max-width: 980px) {
       .map-layout { grid-template-columns: 1fr; }
-      .globe-stage { height: 500px; }
+      .map-stage { height: 440px; }
       .side-panel { max-height: none; }
+      .ks-pin-tag { display: none; }
+      .ks-pin.selected .ks-pin-tag { display: inline-block; }
     }
   </style>
 </head>
@@ -336,7 +427,7 @@
         <a href="index.html">Главная</a>
         <a href="index.html#directions">Направления</a>
         <a href="map.html" class="active">Карта поставок</a>
-        <a href="3d-tour.html">3D-объект</a>
+        <a href="3d-tour.html">Схема комплекса</a>
         <a href="index.html#reviews">Отзывы</a>
         <a href="index.html#contacts">Контакты</a>
       </nav>
@@ -353,9 +444,9 @@
     <div class="container">
       <div class="map-top">
         <div>
-          <span class="badge"><span class="badge-dot"></span>Спутниковый 3D-глобус высокого разрешения</span>
-          <h1>География выполненных работ и поставок оборудования</h1>
-          <p>Детализированная спутниковая карта Земли: вращайте планету, приближайте любой город вплоть до улиц и объектов, переключайте слои карты и нажимайте на точки для подробностей.</p>
+          <span class="badge"><span class="badge-dot"></span>География объектов и поставок оборудования</span>
+          <h1>Карта выполненных работ и поставок</h1>
+          <p>Выберите маркер на карте или объект в списке, чтобы посмотреть реализованные комплексы по России и страны-партнёры по поставке оборудования.</p>
         </div>
 
         <div class="legend" id="filterBar">
@@ -366,32 +457,45 @@
       </div>
 
       <div class="map-layout">
-        <div class="globe-stage">
-          <div class="map-loader" id="mapLoader">Загрузка спутниковых снимков Земли...</div>
+        <div class="map-stage" id="mapStage" aria-label="Интерактивная карта объектов и поставок">
           <div class="map-toolbar-top">
-            <div class="map-chip">ЛКМ — вращать • Колёсико — приближение до улиц • ПКМ — наклон</div>
-            <div class="layer-switcher" id="layerSwitcher" role="group" aria-label="Слои карты">
-              <button type="button" class="layer-btn active" data-layer="hybrid">Спутник + Подписи</button>
-              <button type="button" class="layer-btn" data-layer="satellite">Чистый спутник</button>
-              <button type="button" class="layer-btn" data-layer="streets">Карта улиц</button>
+            <div class="map-chip">Перетаскивание — сдвиг • Колёсико — масштаб • Клик по точке — описание</div>
+            <div class="zoom-controls">
+              <button type="button" class="zoom-btn" id="zoomInBtn" title="Приблизить" aria-label="Приблизить">+</button>
+              <button type="button" class="zoom-btn" id="zoomOutBtn" title="Отдалить" aria-label="Отдалить">−</button>
             </div>
           </div>
 
-          <div id="earthMap"></div>
+          <svg id="vectorMapSvg" viewBox="560 30 570 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g id="svgGridLayer"></g>
+            <g id="svgWorldLayer"></g>
+            <g id="svgRussiaLayer"></g>
+            <text x="865" y="132" class="region-watermark">РОССИЯ</text>
+            <text x="645" y="168" class="region-watermark" style="font-size:6.5px;">ЕВРОПА</text>
+            <g id="svgArcsLayer"></g>
+          </svg>
 
-          <div class="globe-controls">
-            <button type="button" class="btn btn-outline-light btn-sm" id="toggleProjectionBtn">Режим: 3D-глобус</button>
-            <button type="button" class="btn btn-outline-light btn-sm" id="toggleSpinBtn">Автовращение: Вкл</button>
-            <button type="button" class="btn btn-outline-light btn-sm" id="focusRussiaBtn">Россия и Евразия</button>
-            <button type="button" class="btn btn-outline-light btn-sm" id="resetViewBtn">Весь мир</button>
+          <div class="markers-layer" id="markersLayer"></div>
+
+          <div class="map-popup" id="mapPopup">
+            <button type="button" class="map-popup-close" id="closePopupBtn" aria-label="Закрыть">×</button>
+            <div id="mapPopupBody"></div>
+          </div>
+
+          <div class="map-controls-bottom" id="presetBar">
+            <button type="button" class="preset-btn active" data-preset="eurasia">Евразия (все точки)</button>
+            <button type="button" class="preset-btn" data-preset="russia">Россия крупно</button>
+            <button type="button" class="preset-btn" data-preset="europe">Европа</button>
+            <button type="button" class="preset-btn" data-preset="asia">Восточная Азия</button>
+            <button type="button" class="preset-btn" data-preset="world">Весь мир</button>
           </div>
         </div>
 
         <aside class="side-panel">
           <div class="selected-card" id="selectedCard">
-            <span class="pill-status pill-blue" style="background:rgba(56,189,248,0.18);color:#7dd3fc;">Выберите объект на Земле</span>
+            <span class="pill-status pill-blue" style="background:rgba(56,189,248,0.18);color:#7dd3fc;">Выберите объект</span>
             <h3>ООО «Комплексные сети»</h3>
-            <p>Нажмите на жёлтый маркер (выполненные работы) или зелёный маркер (поставщики оборудования) на спутниковой карте или в списке ниже.</p>
+            <p>Нажмите на жёлтый маркер (выполненные работы) или зелёный маркер (поставщики оборудования) на карте или в списке ниже.</p>
           </div>
 
           <div class="points-list" id="pointsList"></div>
@@ -400,310 +504,367 @@
     </div>
   </main>
 
-  <script src="https://unpkg.com/maplibre-gl@5.2.0/dist/maplibre-gl.js"></script>
-  <script src="config.js?v=1"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=1" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script>
-    KSApp.initNavigation();
-    KSApp.initAuthUI();
+    window.addEventListener('DOMContentLoaded', () => {
+      KSApp.initNavigation();
+      KSApp.initAuthUI();
 
-    let allPoints = [];
-    let currentFilter = 'all';
-    let selectedId = null;
-    let mapMarkers = [];
-    let activePopup = null;
-    let isGlobe = true;
-    let autoSpin = true;
-    let userInteracting = false;
+      // Проекция: lon [-180..180] -> [0..1200], lat [84..-60] -> [0..620]
+      const MAP_W = 1200;
+      const MAP_H = 620;
+      function lonToX(lon) { return ((Number(lon) + 180) / 360) * MAP_W; }
+      function latToY(lat) { return ((84 - Number(lat)) / 144) * MAP_H; }
 
-    function buildGreatCircleArc(start, end, steps = 48) {
-      const toRad = d => d * Math.PI / 180;
-      const toDeg = r => r * 180 / Math.PI;
-      const lon1 = toRad(start[0]), lat1 = toRad(start[1]);
-      const lon2 = toRad(end[0]), lat2 = toRad(end[1]);
-      const x1 = Math.cos(lat1) * Math.cos(lon1), y1 = Math.cos(lat1) * Math.sin(lon1), z1 = Math.sin(lat1);
-      const x2 = Math.cos(lat2) * Math.cos(lon2), y2 = Math.cos(lat2) * Math.sin(lon2), z2 = Math.sin(lat2);
-      const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
-      const omega = Math.acos(dot);
-      if (omega < 1e-5) return [start, end];
-      const sinOmega = Math.sin(omega);
-      const coords = [];
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const a = Math.sin((1 - t) * omega) / sinOmega;
-        const b = Math.sin(t * omega) / sinOmega;
-        const x = a * x1 + b * x2, y = a * y1 + b * y2, z = a * z1 + b * z2;
-        coords.push([toDeg(Math.atan2(y, x)), toDeg(Math.atan2(z, Math.sqrt(x * x + y * y)))]);
+      // Контуры материков [lon, lat] (лёгкая встроенная векторная геометрия без внешних запросов)
+      const WORLD_POLYS = [
+        // Континентальная Европа
+        [[-9.2,38.7],[-9,43],[-1.8,43.4],[-1.5,46.2],[-4.5,48.4],[-1.5,49.6],[2,51],[4.5,52.4],[7.2,53.5],[8.5,54.5],[8.6,57],[10.6,57.6],[10.5,54.4],[14.2,54],[18.8,54.5],[21,55.8],[22,57.6],[24.2,57],[24.8,59.4],[28.2,59.4],[27.6,57.8],[28.3,56.2],[31,54.5],[31.5,52.2],[33.5,52.3],[35.5,50.8],[38.2,49.9],[39,47.3],[36.8,45.3],[33.5,44.5],[32,46.4],[29.7,45.2],[28,43.2],[28.8,41.2],[26,40.8],[23.8,40.2],[23.8,38],[22,36.8],[20,39.8],[19.3,42],[15.5,44.2],[13.7,45.6],[12.3,45.4],[12.6,44],[16.2,41.8],[18.4,40.2],[15.8,38],[13.8,40.8],[11.5,42.4],[10.2,43.8],[8.9,44.4],[7,43.6],[5,43.4],[3.2,42.4],[0.5,40.6],[-0.5,38.3],[-2.2,36.8],[-5.6,36],[-7,37.1]],
+        // Скандинавия
+        [[5.2,59],[5,62],[10.5,64.5],[15.5,68.5],[20.5,70.2],[28,71],[30,69.8],[28.6,69],[30,67.5],[29.8,65],[31,63],[28,60.6],[23,59.9],[21.5,61.5],[24.5,65.6],[21,65],[18,62.5],[18.5,59.3],[16,56.2],[13,55.5],[11.5,58.9],[8,58.1]],
+        // Великобритания и Ирландия
+        [[-5.5,50.1],[-5,51.8],[-3.2,51.5],[-4.5,53.3],[-3,54.8],[-5,55.8],[-5.8,57.5],[-3.5,58.6],[-1.8,57.6],[-2.8,56],[-1.4,55],[0.2,52.9],[1.7,52.5],[1.4,51.2],[-1.5,50.7]],
+        [[-10,51.8],[-9.8,54.2],[-6.2,55.2],[-5.6,54.4],[-6.2,52.3]],
+        // Азия (Ближний Восток, Средняя Азия, Индия, Китай, Корея, ЮВА)
+        [[26.2,40],[29,41.1],[35.5,42],[41.5,41.2],[40,43.5],[46,41.9],[48.4,41.4],[49,38.5],[53.8,37],[53.2,40],[51,43.5],[53,45.5],[50,47],[47.2,47.8],[48.5,50],[51,51.6],[55.5,50.8],[61.2,51],[61.5,53.5],[65,54.3],[70.8,55.2],[73,54],[76.5,53.8],[80.5,51.2],[84,50.8],[87.3,49.1],[89.5,49.8],[94,50.6],[98,50.5],[102.5,51.4],[106.5,50.3],[112,49.5],[115.5,49.8],[119.5,50],[121.5,53.3],[125.5,53.2],[127.5,50.2],[130.8,48.8],[134.8,48.3],[131.2,45],[130.7,42.5],[129.5,40.8],[129.5,35.2],[126.5,34.5],[126.2,37.5],[124.3,39.8],[121.5,38.8],[119,39.5],[118,38.5],[122.4,37.4],[120.5,35.5],[121.9,31.2],[121.8,29.5],[119.8,26],[116.5,23.2],[113.5,22.1],[109.8,20.3],[108,21.5],[105.8,19.5],[108.8,15.5],[109.2,12],[105,8.8],[103,12.5],[100.6,13.5],[99.5,8],[103.8,1.4],[101.2,3],[98.5,7.8],[97.5,16.5],[94.3,16],[92.2,21.5],[89,22],[85.5,19.8],[80.3,16],[80.2,13],[77.6,8.1],[74.8,13],[72.8,19],[69,22.4],[67,24.9],[61.5,25.2],[56.5,27.1],[51,29.8],[48.2,29.8],[51.2,25.5],[55.5,25.4],[59.5,22.5],[54,17],[45,12.8],[43.3,12.7],[42.5,16.8],[39,21.5],[35,29.5],[34.5,31.5],[35.8,35.5],[36,36.8],[32.5,36.2],[27.5,37]],
+        // Япония и Тайвань
+        [[130.5,31.5],[131,33.8],[135,34.5],[139.8,35.4],[141,38.3],[141.5,41.4],[140.2,41.2],[139,37.8],[136.8,37.2],[133,35.5],[130,33.5]],
+        [[140,42],[145.5,43.3],[141.8,45.4],[140.3,43.2]],
+        [[120.2,22.8],[121.6,25.1],[121.9,24.5],[120.9,22]],
+        // Африка
+        [[-5.8,35.8],[10.2,37],[11.2,33.5],[20,32.5],[25,31.6],[32.3,31.3],[34,28],[38.5,20],[43.2,11.6],[51.3,11.9],[49,6],[41,-1.5],[39.5,-7],[40.5,-15],[35,-20],[32.8,-26],[28,-32.8],[20,-34.8],[18.3,-34],[15,-26.5],[12,-17],[13.2,-9],[9.4,0.5],[9.5,4],[3.4,6.4],[-4,5.2],[-8,4.5],[-13.5,9.5],[-17.4,14.7],[-16.5,21],[-13.2,27.8],[-9.6,30.5]],
+        // Северная и Южная Америка, Гренландия, Австралия
+        [[-166,65],[-162,59],[-152,60],[-140,60],[-130,54],[-124,48],[-124,40],[-118,33],[-110,23],[-105,20],[-95,16],[-84,9],[-78,8],[-83,15],[-88,21],[-97,22],[-97,28],[-90,29],[-83,28],[-80,25],[-81,31],[-75,35],[-74,41],[-70,42],[-66,45],[-60,46],[-65,50],[-56,52],[-62,58],[-78,62],[-82,53],[-92,58],[-90,68],[-110,70],[-135,70],[-156,71]],
+        [[-78,8],[-75,11],[-62,10],[-50,0],[-35,-6],[-38,-13],[-40,-22],[-48,-26],[-53,-33],[-58,-38],[-65,-42],[-68,-52],[-72,-54],[-75,-46],[-72,-35],[-70,-18],[-77,-12],[-81,-5],[-78,2]],
+        [[-52,60],[-44,60],[-22,70],[-18,78],[-35,82],[-60,81],[-72,76],[-55,68]],
+        [[114,-22],[122,-18],[130,-12],[136,-12],[142,-11],[146,-18],[153,-27],[151,-34],[147,-38],[139,-36],[130,-32],[118,-35],[115,-34]]
+      ];
+
+      const RUSSIA_POLYS = [
+        [[30,69.8],[33.5,69.9],[40.5,67.8],[41.5,66],[37.5,64.5],[40.5,64.6],[44,66.5],[43.5,68.5],[48.5,67.8],[54.5,68.6],[60.2,69.7],[65.5,69.2],[68.5,71.5],[72.5,72.8],[73.2,70],[75.5,72.4],[80.5,73.5],[87,75.2],[96,76.5],[104.5,77.6],[108,76],[113.5,73.8],[120,73.2],[127,73.5],[131,71.6],[136,71.5],[140.5,72.8],[149,72],[160,69.8],[170.5,69.8],[178.5,68.9],[180,65.5],[171,64.2],[163.5,59.8],[163,56.2],[156.8,51],[155.5,53.5],[156.5,58],[159,61.5],[151,59.5],[142.5,59.2],[136.5,54.6],[140.5,53],[140,48.5],[136,45],[132,42.9],[130.7,42.5],[131.2,45],[134.8,48.3],[130.8,48.8],[127.5,50.2],[125.5,53.2],[121.5,53.3],[119.5,50],[115.5,49.8],[112,49.5],[106.5,50.3],[102.5,51.4],[98,50.5],[94,50.6],[89.5,49.8],[87.3,49.1],[84,50.8],[80.5,51.2],[76.5,53.8],[73,54],[70.8,55.2],[65,54.3],[61.5,53.5],[61.2,51],[55.5,50.8],[51,51.6],[48.5,50],[47.2,47.8],[48.5,45.8],[47.5,43],[48.4,41.4],[46,41.9],[43.5,43],[40,43.5],[38,44.7],[36.8,45.3],[38.2,46.7],[39,47.3],[40.1,48.8],[38.2,49.9],[35.5,50.8],[33.5,52.3],[31.5,52.2],[31,54.5],[28.3,56.2],[27.6,57.8],[28.2,59.4],[30.2,59.9],[28,60.6],[29.8,61.5],[31,63],[29.8,65],[30,67.5],[28.6,69]],
+        // Калининград, Сахалин, Новая Земля
+        [[19.9,54.5],[22.8,54.4],[22.7,55.1],[20.5,55.2]],
+        [[142.3,54.2],[143.3,52],[142.8,49],[143.4,46.8],[142,46.5],[141.9,50.5],[141.8,53.4]],
+        [[52.5,71],[57.5,70.6],[61,73.5],[68.5,76.8],[66,77],[58,74.5],[53,72.2]]
+      ];
+
+      const PRESETS = {
+        eurasia: { x: 565, y: 34, w: 545, h: 275 },
+        russia:  { x: 668, y: 40, w: 432, h: 218 },
+        europe:  { x: 575, y: 84, w: 195, h: 112 },
+        asia:    { x: 915, y: 120, w: 215, h: 145 },
+        world:   { x: 20,  y: 10, w: 1160, h: 590 }
+      };
+
+      const svg = document.getElementById('vectorMapSvg');
+      const stage = document.getElementById('mapStage');
+      const markersLayer = document.getElementById('markersLayer');
+      const arcsLayer = document.getElementById('svgArcsLayer');
+      const popupEl = document.getElementById('mapPopup');
+      const popupBody = document.getElementById('mapPopupBody');
+
+      let vb = Object.assign({}, PRESETS.eurasia);
+      let allPoints = [];
+      let currentFilter = 'all';
+      let selectedId = null;
+
+      function polyToPath(coords) {
+        return coords.map((pt, i) => `${i === 0 ? 'M' : 'L'}${lonToX(pt[0]).toFixed(1)},${latToY(pt[1]).toFixed(1)}`).join(' ') + ' Z';
       }
-      return coords;
-    }
 
-    const mapStyle = {
-      version: 8,
-      sources: {
-        'esri-satellite': {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256,
-          maxzoom: 18,
-          attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'
-        },
-        'esri-labels': {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256,
-          maxzoom: 18
-        },
-        'osm-streets': {
-          type: 'raster',
-          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: '© OpenStreetMap contributors'
-        },
-        'supply-arcs': {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] }
+      function renderStaticBaseMap() {
+        const gridHtml = [];
+        for (let lon = -150; lon <= 180; lon += 30) {
+          const x = lonToX(lon).toFixed(1);
+          gridHtml.push(`<line x1="${x}" y1="0" x2="${x}" y2="${MAP_H}" class="grid-line"/>`);
         }
-      },
-      layers: [
-        { id: 'layer-satellite', type: 'raster', source: 'esri-satellite', layout: { visibility: 'visible' } },
-        { id: 'layer-labels', type: 'raster', source: 'esri-labels', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 0.92 } },
-        { id: 'layer-streets', type: 'raster', source: 'osm-streets', layout: { visibility: 'none' } },
-        { id: 'supply-arcs-glow', type: 'line', source: 'supply-arcs', paint: { 'line-color': '#38bdf8', 'line-width': 4.5, 'line-opacity': 0.28, 'line-blur': 2 } },
-        { id: 'supply-arcs-core', type: 'line', source: 'supply-arcs', paint: { 'line-color': '#7dd3fc', 'line-width': 1.8, 'line-opacity': 0.9, 'line-dasharray': [2.5, 2] } }
-      ]
-    };
+        for (let lat = -40; lat <= 80; lat += 20) {
+          const y = latToY(lat).toFixed(1);
+          gridHtml.push(`<line x1="0" y1="${y}" x2="${MAP_W}" y2="${y}" class="grid-line"/>`);
+        }
+        document.getElementById('svgGridLayer').innerHTML = gridHtml.join('');
+        document.getElementById('svgWorldLayer').innerHTML = WORLD_POLYS.map(p => `<path d="${polyToPath(p)}" class="land-world"/>`).join('');
+        document.getElementById('svgRussiaLayer').innerHTML = RUSSIA_POLYS.map(p => `<path d="${polyToPath(p)}" class="land-russia"/>`).join('');
+      }
 
-    const map = new maplibregl.Map({
-      container: 'earthMap',
-      style: mapStyle,
-      center: [68, 52],
-      zoom: 2.35,
-      minZoom: 1.2,
-      maxZoom: 17.5,
-      pitch: 12,
-      antialias: true
-    });
+      // При preserveAspectRatio="xMidYMid slice" вычисляем видимый прямоугольник SVG для точной привязки HTML-меток
+      function getEffectiveViewBox() {
+        const rect = stage.getBoundingClientRect();
+        const cw = rect.width || 800;
+        const ch = rect.height || 600;
+        const stageRatio = cw / ch;
+        const vbRatio = vb.w / vb.h;
+        if (stageRatio > vbRatio) {
+          const effH = vb.w / stageRatio;
+          return { x: vb.x, y: vb.y + (vb.h - effH) / 2, w: vb.w, h: effH };
+        } else {
+          const effW = vb.h * stageRatio;
+          return { x: vb.x + (vb.w - effW) / 2, y: vb.y, w: effW, h: vb.h };
+        }
+      }
 
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-    map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
+      function applyViewBox() {
+        vb.w = Math.max(85, Math.min(1200, vb.w));
+        vb.h = Math.max(44, Math.min(620, vb.h));
+        vb.x = Math.max(-20, Math.min(MAP_W - vb.w + 20, vb.x));
+        vb.y = Math.max(-10, Math.min(MAP_H - vb.h + 10, vb.y));
+        svg.setAttribute('viewBox', `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+        positionMarkers();
+      }
 
-    map.on('style.load', () => {
-      if (typeof map.setProjection === 'function') map.setProjection({ type: 'globe' });
-      if (typeof map.setSky === 'function') {
-        map.setSky({
-          'sky-color': '#0b1e3d',
-          'sky-horizon-blend': 0.5,
-          'horizon-color': '#38bdf8',
-          'horizon-fog-blend': 0.5,
-          'fog-color': '#07142b',
-          'fog-ground-blend': 0.25,
-          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 5, 0.4, 7, 0]
+      function positionMarkers() {
+        const eff = getEffectiveViewBox();
+        markersLayer.querySelectorAll('.ks-pin').forEach(el => {
+          const sx = Number(el.dataset.sx);
+          const sy = Number(el.dataset.sy);
+          const leftPct = ((sx - eff.x) / eff.w) * 100;
+          const topPct = ((sy - eff.y) / eff.h) * 100;
+          if (leftPct < -8 || leftPct > 108 || topPct < -8 || topPct > 108) {
+            el.style.display = 'none';
+          } else {
+            el.style.display = 'inline-flex';
+            el.style.left = leftPct.toFixed(3) + '%';
+            el.style.top = topPct.toFixed(3) + '%';
+          }
         });
       }
-    });
 
-    map.on('load', async () => {
-      document.getElementById('mapLoader').classList.add('hidden');
-      await initPoints();
-      startGentleSpin();
-    });
-
-    function startGentleSpin() {
-      let lastTime = performance.now();
-      function step(now) {
-        requestAnimationFrame(step);
-        if (document.hidden || !autoSpin || userInteracting || !isGlobe) { lastTime = now; return; }
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-        if (map.getZoom() < 3.4) {
-          const c = map.getCenter();
-          c.lng += 4.2 * dt;
-          map.jumpTo({ center: c });
-        }
+      function shortCityName(location) {
+        return String(location || '').split(',')[0].trim();
       }
-      requestAnimationFrame(step);
-    }
 
-    ['mousedown', 'touchstart', 'wheel', 'dragstart'].forEach(ev => {
-      map.on(ev, () => {
-        userInteracting = true;
-        if (autoSpin) {
-          autoSpin = false;
-          document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-        }
-      });
-    });
+      function buildMapContent() {
+        const filtered = allPoints.filter(p => currentFilter === 'all' || p.type === currentFilter);
 
-    ['mouseup', 'touchend', 'dragend'].forEach(ev => {
-      map.on(ev, () => { userInteracting = false; });
-    });
-
-    function clearMarkers() {
-      mapMarkers.forEach(m => m.marker.remove());
-      mapMarkers = [];
-      if (activePopup) { activePopup.remove(); activePopup = null; }
-    }
-
-    function buildMapContent() {
-      clearMarkers();
-      const filtered = allPoints.filter(p => currentFilter === 'all' || p.type === currentFilter);
-
-      filtered.forEach(pt => {
-        const el = document.createElement('div');
-        el.className = `ks-marker ${pt.type === 'supplier' ? 'supplier' : 'work'}`;
-        if (pt.id === selectedId) el.classList.add('selected');
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', pt.title);
-        el.innerHTML = '<span class="ks-marker-pulse"></span><span class="ks-marker-core"></span>';
-        el.addEventListener('click', e => { e.stopPropagation(); selectPoint(pt, true, true); });
-        const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([Number(pt.lon), Number(pt.lat)]).addTo(map);
-        mapMarkers.push({ id: pt.id, el, marker, pt });
-      });
-
-      const arcFeatures = [];
-      if (currentFilter === 'all') {
-        const works = filtered.filter(p => p.type === 'work');
+        // Дуги поставок от стран-поставщиков к базовому центру (Новосибирск или первый объект)
+        const arcsHtml = [];
+        const works = allPoints.filter(p => p.type === 'work');
         const suppliers = filtered.filter(p => p.type === 'supplier');
-        if (works.length && suppliers.length) {
+        if (works.length && suppliers.length && (currentFilter === 'all' || currentFilter === 'supplier')) {
           const hub = works[0];
+          const hx = lonToX(hub.lon), hy = latToY(hub.lat);
           suppliers.forEach(sup => {
-            arcFeatures.push({
-              type: 'Feature',
-              geometry: { type: 'LineString', coordinates: buildGreatCircleArc([Number(sup.lon), Number(sup.lat)], [Number(hub.lon), Number(hub.lat)]) }
-            });
+            const sx = lonToX(sup.lon), sy = latToY(sup.lat);
+            const mx = (sx + hx) / 2;
+            const lift = Math.min(55, Math.hypot(hx - sx, hy - sy) * 0.22);
+            const my = (sy + hy) / 2 - lift;
+            const cls = sup.id === selectedId ? 'supply-arc highlight' : 'supply-arc';
+            arcsHtml.push(`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${hx.toFixed(1)},${hy.toFixed(1)}" class="${cls}"/>`);
           });
         }
+        arcsLayer.innerHTML = arcsHtml.join('');
+
+        markersLayer.innerHTML = '';
+        filtered.forEach(pt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ks-pin ${pt.type === 'supplier' ? 'supplier' : 'work'}${pt.id === selectedId ? ' selected' : ''}`;
+          btn.dataset.id = pt.id;
+          btn.dataset.sx = lonToX(pt.lon).toFixed(2);
+          btn.dataset.sy = latToY(pt.lat).toFixed(2);
+          btn.title = `${pt.title} — ${pt.location}`;
+          const city = shortCityName(pt.location) || pt.title;
+          btn.innerHTML = `<span class="ks-pin-dot"></span><span class="ks-pin-tag">${KSApp.escapeHtml(city)}</span>`;
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            selectPoint(pt, false, true);
+          });
+          markersLayer.appendChild(btn);
+        });
+
+        positionMarkers();
+        renderList(filtered);
       }
-      const arcSource = map.getSource('supply-arcs');
-      if (arcSource) arcSource.setData({ type: 'FeatureCollection', features: arcFeatures });
-      renderList(filtered);
-    }
 
-    function selectPoint(pt, fly = true, openPopup = true, targetZoom = 5.6) {
-      selectedId = pt.id;
-      const isSupplier = pt.type === 'supplier';
-      const card = document.getElementById('selectedCard');
-      card.innerHTML = `
-        <span class="pill-status ${isSupplier ? 'pill-green' : 'pill-yellow'}" style="background:${isSupplier ? 'rgba(34,197,94,0.2)' : 'rgba(250,204,21,0.2)'};color:${isSupplier ? '#86efac' : '#fde047'};">
-          ${isSupplier ? '● Страна-поставщик оборудования' : '● Выполненные работы'} ${pt.year ? '• ' + KSApp.escapeHtml(pt.year) : ''}
-        </span>
-        <h3>${KSApp.escapeHtml(pt.title)}</h3>
-        <div style="font-size:0.83rem;color:#7dd3fc;margin-bottom:8px;">${KSApp.escapeHtml(pt.location)} (${Number(pt.lat).toFixed(4)}°, ${Number(pt.lon).toFixed(4)}°)</div>
-        <p>${KSApp.escapeHtml(pt.description || 'Реализованный проект ООО «Комплексные сети».')}</p>
-        <div class="selected-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="zoomCityBtn">Приблизить со спутника</button>
-          <a href="index.html#contacts" class="btn btn-outline-light btn-sm">Запросить расчёт</a>
-        </div>
-      `;
+      function focusPointOnMap(pt) {
+        const sx = lonToX(pt.lon);
+        const sy = latToY(pt.lat);
+        vb.w = 180;
+        vb.h = 92;
+        vb.x = sx - vb.w / 2;
+        vb.y = sy - vb.h / 2;
+        document.querySelectorAll('#presetBar .preset-btn').forEach(b => b.classList.remove('active'));
+        applyViewBox();
+      }
 
-      document.getElementById('zoomCityBtn').addEventListener('click', () => {
-        autoSpin = false;
-        document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-        map.flyTo({ center: [Number(pt.lon), Number(pt.lat)], zoom: 12.2, pitch: 42, bearing: 15, duration: 1800, essential: true });
-      });
+      function selectPoint(pt, zoomTo = false, showFloatingPopup = false) {
+        selectedId = pt.id;
+        const isSupplier = pt.type === 'supplier';
+        const card = document.getElementById('selectedCard');
+        card.innerHTML = `
+          <span class="pill-status ${isSupplier ? 'pill-green' : 'pill-yellow'}" style="background:${isSupplier ? 'rgba(34,197,94,0.2)' : 'rgba(250,204,21,0.2)'};color:${isSupplier ? '#86efac' : '#fde047'};">
+            ${isSupplier ? '● Страна-поставщик оборудования' : '● Выполненные работы'} ${pt.year ? '• ' + KSApp.escapeHtml(pt.year) : ''}
+          </span>
+          <h3>${KSApp.escapeHtml(pt.title)}</h3>
+          <div style="font-size:0.83rem;color:#7dd3fc;margin-bottom:8px;">${KSApp.escapeHtml(pt.location)} (${Number(pt.lat).toFixed(2)}°, ${Number(pt.lon).toFixed(2)}°)</div>
+          <p>${KSApp.escapeHtml(pt.description || 'Реализованный проект ООО «Комплексные сети».')}</p>
+          <div class="selected-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="zoomPointBtn">Приблизить на карте</button>
+            <a href="index.html#contacts" class="btn btn-outline-light btn-sm">Запросить расчёт</a>
+          </div>
+        `;
 
-      document.querySelectorAll('.point-item').forEach(el => el.classList.toggle('active', el.dataset.id === pt.id));
-      mapMarkers.forEach(m => m.el.classList.toggle('selected', m.id === pt.id));
+        document.getElementById('zoomPointBtn').addEventListener('click', () => focusPointOnMap(pt));
 
-      if (openPopup) {
-        if (activePopup) activePopup.remove();
-        activePopup = new maplibregl.Popup({ offset: 18, closeButton: true, closeOnClick: false })
-          .setLngLat([Number(pt.lon), Number(pt.lat)])
-          .setHTML(`
+        document.querySelectorAll('.point-item').forEach(el => el.classList.toggle('active', el.dataset.id === pt.id));
+        markersLayer.querySelectorAll('.ks-pin').forEach(el => el.classList.toggle('selected', el.dataset.id === pt.id));
+
+        // Подсвечиваем дугу выбранного поставщика
+        buildArcsHighlight();
+
+        if (showFloatingPopup) {
+          popupBody.innerHTML = `
             <span class="pill-status ${isSupplier ? 'pill-green' : 'pill-yellow'}" style="background:${isSupplier ? 'rgba(34,197,94,0.2)' : 'rgba(250,204,21,0.2)'};color:${isSupplier ? '#86efac' : '#fde047'};font-size:0.72rem;">
               ${isSupplier ? 'Поставщик' : 'Реализованный объект'} ${pt.year ? '• ' + KSApp.escapeHtml(pt.year) : ''}
             </span>
             <div class="popup-title">${KSApp.escapeHtml(pt.title)}</div>
             <div class="popup-loc">${KSApp.escapeHtml(pt.location)}</div>
             <div class="popup-desc">${KSApp.escapeHtml(pt.description || '')}</div>
-          `)
-          .addTo(map);
+          `;
+          popupEl.classList.add('open');
+        }
+
+        if (zoomTo) focusPointOnMap(pt);
       }
 
-      if (fly) {
-        autoSpin = false;
-        document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-        map.flyTo({ center: [Number(pt.lon), Number(pt.lat)], zoom: targetZoom, pitch: 24, duration: 1500, essential: true });
+      function buildArcsHighlight() {
+        const works = allPoints.filter(p => p.type === 'work');
+        const filtered = allPoints.filter(p => currentFilter === 'all' || p.type === currentFilter);
+        const suppliers = filtered.filter(p => p.type === 'supplier');
+        if (!works.length || !suppliers.length || (currentFilter !== 'all' && currentFilter !== 'supplier')) {
+          arcsLayer.innerHTML = '';
+          return;
+        }
+        const hub = works[0];
+        const hx = lonToX(hub.lon), hy = latToY(hub.lat);
+        arcsLayer.innerHTML = suppliers.map(sup => {
+          const sx = lonToX(sup.lon), sy = latToY(sup.lat);
+          const mx = (sx + hx) / 2;
+          const lift = Math.min(55, Math.hypot(hx - sx, hy - sy) * 0.22);
+          const my = (sy + hy) / 2 - lift;
+          const cls = sup.id === selectedId ? 'supply-arc highlight' : 'supply-arc';
+          return `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${hx.toFixed(1)},${hy.toFixed(1)}" class="${cls}"/>`;
+        }).join('');
       }
-    }
 
-    function renderList(list) {
-      const container = document.getElementById('pointsList');
-      container.innerHTML = list.map(pt => `
-        <div class="point-item ${pt.id === selectedId ? 'active' : ''}" data-id="${KSApp.escapeHtml(pt.id)}">
-          <div class="point-item-head">
-            <span class="dot ${pt.type === 'supplier' ? 'dot-green' : 'dot-yellow'}"></span>
-            <span>${KSApp.escapeHtml(pt.title)}</span>
+      function renderList(list) {
+        const container = document.getElementById('pointsList');
+        container.innerHTML = list.map(pt => `
+          <div class="point-item ${pt.id === selectedId ? 'active' : ''}" data-id="${KSApp.escapeHtml(pt.id)}">
+            <div class="point-item-head">
+              <span class="dot ${pt.type === 'supplier' ? 'dot-green' : 'dot-yellow'}"></span>
+              <span>${KSApp.escapeHtml(pt.title)}</span>
+            </div>
+            <div class="point-item-loc">${KSApp.escapeHtml(pt.location)}</div>
           </div>
-          <div class="point-item-loc">${KSApp.escapeHtml(pt.location)}</div>
-        </div>
-      `).join('');
+        `).join('');
 
-      container.querySelectorAll('.point-item').forEach(el => {
-        el.addEventListener('click', () => {
-          const found = allPoints.find(p => p.id === el.dataset.id);
-          if (found) selectPoint(found, true, true);
+        container.querySelectorAll('.point-item').forEach(el => {
+          el.addEventListener('click', () => {
+            const found = allPoints.find(p => p.id === el.dataset.id);
+            if (found) selectPoint(found, true, true);
+          });
+        });
+      }
+
+      document.getElementById('closePopupBtn').addEventListener('click', () => popupEl.classList.remove('open'));
+
+      document.querySelectorAll('#presetBar .preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          document.querySelectorAll('#presetBar .preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          vb = Object.assign({}, p);
+          applyViewBox();
         });
       });
-    }
 
-    document.querySelectorAll('#layerSwitcher .layer-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#layerSwitcher .layer-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const mode = btn.dataset.layer;
-        map.setLayoutProperty('layer-satellite', 'visibility', mode === 'streets' ? 'none' : 'visible');
-        map.setLayoutProperty('layer-labels', 'visibility', mode === 'hybrid' ? 'visible' : 'none');
-        map.setLayoutProperty('layer-streets', 'visibility', mode === 'streets' ? 'visible' : 'none');
+      function zoomBy(factor) {
+        const cx = vb.x + vb.w / 2;
+        const cy = vb.y + vb.h / 2;
+        vb.w *= factor;
+        vb.h *= factor;
+        vb.x = cx - vb.w / 2;
+        vb.y = cy - vb.h / 2;
+        document.querySelectorAll('#presetBar .preset-btn').forEach(b => b.classList.remove('active'));
+        applyViewBox();
+      }
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.74));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(1.35));
+
+      stage.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.18 : 0.84;
+        const rect = stage.getBoundingClientRect();
+        const rx = (e.clientX - rect.left) / (rect.width || 1);
+        const ry = (e.clientY - rect.top) / (rect.height || 1);
+        const eff = getEffectiveViewBox();
+        const focusX = eff.x + rx * eff.w;
+        const focusY = eff.y + ry * eff.h;
+        vb.w *= factor;
+        vb.h *= factor;
+        vb.x = focusX - rx * vb.w;
+        vb.y = focusY - ry * vb.h;
+        document.querySelectorAll('#presetBar .preset-btn').forEach(b => b.classList.remove('active'));
+        applyViewBox();
+      }, { passive: false });
+
+      let dragging = false, startX = 0, startY = 0, startVbX = 0, startVbY = 0;
+      stage.addEventListener('pointerdown', e => {
+        if (e.target.closest('button, a, .map-popup')) return;
+        dragging = true;
+        stage.classList.add('dragging');
+        startX = e.clientX;
+        startY = e.clientY;
+        startVbX = vb.x;
+        startVbY = vb.y;
+        stage.setPointerCapture(e.pointerId);
       });
-    });
+      stage.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const eff = getEffectiveViewBox();
+        const rect = stage.getBoundingClientRect();
+        const dx = ((e.clientX - startX) / (rect.width || 1)) * eff.w;
+        const dy = ((e.clientY - startY) / (rect.height || 1)) * eff.h;
+        vb.x = startVbX - dx;
+        vb.y = startVbY - dy;
+        applyViewBox();
+      });
+      const stopDrag = () => { dragging = false; stage.classList.remove('dragging'); };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
 
-    document.getElementById('toggleProjectionBtn').addEventListener('click', e => {
-      isGlobe = !isGlobe;
-      if (typeof map.setProjection === 'function') map.setProjection({ type: isGlobe ? 'globe' : 'mercator' });
-      e.target.textContent = isGlobe ? 'Режим: 3D-глобус' : 'Режим: 2D-карта';
-    });
+      window.addEventListener('resize', positionMarkers);
 
-    document.getElementById('toggleSpinBtn').addEventListener('click', e => {
-      autoSpin = !autoSpin;
-      e.target.textContent = autoSpin ? 'Автовращение: Вкл' : 'Автовращение: Выкл';
-    });
+      document.querySelectorAll('#filterBar .legend-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#filterBar .legend-item').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          popupEl.classList.remove('open');
+          buildMapContent();
+        });
+      });
 
-    document.getElementById('focusRussiaBtn').addEventListener('click', () => {
-      autoSpin = false;
-      document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Выкл';
-      map.flyTo({ center: [68, 53], zoom: 2.8, pitch: 18, bearing: 0, duration: 1400 });
-    });
-
-    document.getElementById('resetViewBtn').addEventListener('click', () => {
-      if (activePopup) { activePopup.remove(); activePopup = null; }
-      map.flyTo({ center: [65, 42], zoom: 1.85, pitch: 8, bearing: 0, duration: 1400 });
-      autoSpin = true;
-      document.getElementById('toggleSpinBtn').textContent = 'Автовращение: Вкл';
-    });
-
-    document.querySelectorAll('#filterBar .legend-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#filterBar .legend-item').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
+      async function initPoints() {
+        allPoints = await KSApp.getMapPoints();
+        document.getElementById('countAll').textContent = allPoints.length;
+        document.getElementById('countWork').textContent = allPoints.filter(p => p.type === 'work').length;
+        document.getElementById('countSupplier').textContent = allPoints.filter(p => p.type === 'supplier').length;
         buildMapContent();
-      });
-    });
+        if (allPoints.length) {
+          const cur = allPoints.find(p => p.id === selectedId) || allPoints[0];
+          selectPoint(cur, false, false);
+        }
+      }
 
-    async function initPoints() {
-      allPoints = await KSApp.getMapPoints();
-      document.getElementById('countAll').textContent = allPoints.length;
-      document.getElementById('countWork').textContent = allPoints.filter(p => p.type === 'work').length;
-      document.getElementById('countSupplier').textContent = allPoints.filter(p => p.type === 'supplier').length;
-      buildMapContent();
-      if (allPoints.length) selectPoint(allPoints[0], false, false);
-    }
-
-    window.addEventListener('ks:data-updated', () => {
-      if (map && map.loaded && map.loaded()) initPoints();
+      renderStaticBaseMap();
+      applyViewBox();
+      initPoints();
+      window.addEventListener('ks:data-updated', initPoints);
     });
   </script>
 </body>

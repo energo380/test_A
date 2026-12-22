@@ -9,8 +9,6 @@
     <linearGradient id="conduit" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#64748b"/><stop offset="50%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#475569"/>
     </linearGradient>
-    <filter id="glowG"><feGaussianBlur stdDeviation="4"/></filter>
-    <filter id="shA"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#020617" flood-opacity="0.55"/></filter>
   </defs>
   <rect width="760" height="430" fill="url(#bgA)"/>
   <g stroke="#334155" stroke-width="10" fill="none" opacity="0.55">
@@ -18,7 +16,8 @@
   </g>
   <path d="M68,430 L68,68 Q68,44 92,44 L510,44" fill="none" stroke="url(#conduit)" stroke-width="14"/>
   <path d="M104,430 L104,92 Q104,70 126,70 L510,70" fill="none" stroke="url(#conduit)" stroke-width="12"/>
-  <g transform="translate(185,54)" filter="url(#shA)">
+  <g transform="translate(185,54)">
+    <rect x="6" y="12" width="340" height="332" rx="14" fill="#020617" opacity="0.38"/>
     <rect width="340" height="332" rx="14" fill="url(#cab)" stroke="#64748b" stroke-width="3"/>
     <rect x="-4" y="54" width="12" height="32" rx="3" fill="#475569"/>
     <rect x="-4" y="246" width="12" height="32" rx="3" fill="#475569"/>
@@ -37,12 +36,12 @@
     <circle cx="167" cy="156" r="10" fill="#0f2942" stroke="#22c55e" stroke-width="2.5"/>
     <rect x="64" y="172" width="212" height="6" rx="3" fill="#10b981"/>
     <g transform="translate(52,226)">
-      <circle cx="20" cy="16" r="11" fill="#22c55e" filter="url(#glowG)" opacity="0.7"/>
+      <circle cx="20" cy="16" r="14" fill="#22c55e" opacity="0.25"/>
       <circle cx="20" cy="16" r="10" fill="#22c55e" stroke="#1e293b" stroke-width="3"/>
       <circle cx="62" cy="16" r="10" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
-      <circle cx="104" cy="16" r="11" fill="#facc15" filter="url(#glowG)" opacity="0.6"/>
+      <circle cx="104" cy="16" r="14" fill="#facc15" opacity="0.22"/>
       <circle cx="104" cy="16" r="10" fill="#facc15" stroke="#1e293b" stroke-width="3"/>
-      <circle cx="146" cy="16" r="11" fill="#38bdf8" filter="url(#glowG)" opacity="0.7"/>
+      <circle cx="146" cy="16" r="14" fill="#38bdf8" opacity="0.25"/>
       <circle cx="146" cy="16" r="10" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
       <circle cx="188" cy="16" r="10" fill="#0284c7" stroke="#1e293b" stroke-width="3"/>
       <rect x="212" y="28" width="44" height="44" rx="8" fill="#facc15" stroke="#a16207" stroke-width="2"/>

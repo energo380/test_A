@@ -12,7 +12,6 @@
     <radialGradient id="drum" cx="45%" cy="40%" r="55%">
       <stop offset="0%" stop-color="#bae6fd"/><stop offset="55%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0f172a"/>
     </radialGradient>
-    <filter id="shL"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.2"/></filter>
   </defs>
   <rect width="760" height="320" fill="url(#bgL)"/>
   <rect y="320" width="760" height="110" fill="#cbd5e1"/>
@@ -20,7 +19,8 @@
   <rect x="55" y="18" width="280" height="8" rx="4" fill="#ffffff"/>
   <rect x="420" y="18" width="280" height="8" rx="4" fill="#ffffff"/>
   <path d="M52,72 L695,72 M52,96 L695,96" stroke="#94a3b8" stroke-width="9"/>
-  <g filter="url(#shL)">
+  <g>
+    <rect x="42" y="344" width="474" height="10" rx="5" fill="#0f172a" opacity="0.16"/>
     <g transform="translate(46,125)">
       <rect width="144" height="222" rx="10" fill="url(#steelL)" stroke="#64748b" stroke-width="2"/>
       <rect x="16" y="16" width="54" height="22" rx="4" fill="#0f172a"/>
@@ -49,7 +49,8 @@
       <path d="M40,134 Q72,118 104,134 A39,39 0 0 1 40,134 Z" fill="#38bdf8" opacity="0.45"/>
     </g>
   </g>
-  <g transform="translate(555,140)" filter="url(#shL)">
+  <g transform="translate(555,140)">
+    <rect x="-4" y="204" width="194" height="8" rx="4" fill="#0f172a" opacity="0.16"/>
     <g>
       <rect x="0" y="182" width="54" height="24" rx="4" fill="#1e293b"/>
       <rect x="4" y="22" width="46" height="164" rx="18" fill="url(#softener)"/>

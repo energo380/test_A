@@ -12,7 +12,6 @@
     <linearGradient id="motor" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#1e3a5f"/><stop offset="50%" stop-color="#0f172a"/><stop offset="100%" stop-color="#334155"/>
     </linearGradient>
-    <filter id="shS"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.3"/></filter>
   </defs>
   <rect width="760" height="318" fill="url(#bgS)"/>
   <rect y="318" width="760" height="112" fill="#64748b"/>
@@ -21,7 +20,8 @@
     <rect x="136" y="45" width="72" height="260" rx="20" fill="#475569"/>
     <rect x="26" y="95" width="210" height="14" fill="#334155"/>
   </g>
-  <g transform="translate(120,115)" filter="url(#shS)">
+  <g transform="translate(120,115)">
+    <ellipse cx="268" cy="264" rx="255" ry="12" fill="#0f172a" opacity="0.24"/>
     <rect x="20" y="218" width="490" height="32" rx="6" fill="#facc15" stroke="#a16207" stroke-width="3"/>
     <rect x="45" y="248" width="32" height="14" rx="3" fill="#0f172a"/>
     <rect x="455" y="248" width="32" height="14" rx="3" fill="#0f172a"/>
