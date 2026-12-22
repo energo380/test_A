@@ -6,7 +6,9 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Панель управления — Комплексные сети</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <style>
     body { background: var(--surface-alt); }
     .admin-wrap { padding: 32px 0 72px; }
@@ -62,7 +64,7 @@
       <nav class="nav" id="mainNav">
         <a href="index.html">Главная</a>
         <a href="map.html">Карта поставок</a>
-        <a href="3d-tour.html">3D-объект</a>
+        <a href="3d-tour.html">Схема комплекса</a>
       </nav>
 
       <div class="header-actions">
@@ -141,7 +143,7 @@
           <button type="button" class="tab-btn" data-tab="requests">Заявки (<span id="cntReq">0</span>)</button>
           <button type="button" class="tab-btn" data-tab="reviews">Отзывы и ответы (<span id="cntRev">0</span>)</button>
           <button type="button" class="tab-btn" data-tab="users">Регистрации (<span id="cntUsr">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="map" id="tabMapBtn">3D-карта (<span id="cntMap">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="map" id="tabMapBtn">Карта поставок (<span id="cntMap">0</span>)</button>
           <button type="button" class="tab-btn" data-tab="access" id="tabAccessBtn" style="display:none;">Доступ сотрудников (<span id="cntStaff">0</span>)</button>
         </div>
 
@@ -333,10 +335,10 @@
           </div>
         </section>
 
-        <!-- ВКЛАДКА 5: ТОЧКИ 3D-КАРТЫ -->
+        <!-- ВКЛАДКА 5: ТОЧКИ КАРТЫ ПОСТАВОК -->
         <section class="tab-panel" id="panel-map">
           <div class="admin-card" id="map-admin">
-            <h3 style="margin-bottom:6px;">Добавить или изменить точку на 3D-карте</h3>
+            <h3 style="margin-bottom:6px;">Добавить или изменить точку на карте</h3>
             <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">
               <strong>Жёлтая точка</strong> — место выполненных работ. <strong>Зелёная точка</strong> — страна, откуда поступало оборудование.
             </p>
@@ -409,7 +411,7 @@
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="submit" class="btn btn-accent">Сохранить точку на карте</button>
                 <button type="button" class="btn btn-outline" id="resetPointBtn">Очистить форму</button>
-                <a href="map.html" class="btn btn-outline">Открыть 3D-карту →</a>
+                <a href="map.html" class="btn btn-outline">Открыть карту →</a>
               </div>
               <div class="alert" id="mapAlert"></div>
             </form>
@@ -470,9 +472,10 @@
     </div>
   </main>
 
-  <script src="config.js?v=1"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=1" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script>
+    window.addEventListener('DOMContentLoaded', () => {
     KSApp.initNavigation();
 
     const loginBox = document.getElementById('adminLoginBox');
@@ -1004,7 +1007,7 @@
         document.getElementById('ptId').value = '';
         showAlert(alertEl, res.queued ? 'warn' : 'success', res.queued
           ? 'Точка сохранена в буфере отправки и появится на сервере после восстановления связи.'
-          : 'Точка сохранена и отобразится на 3D-карте!');
+          : 'Точка сохранена и отобразится на карте!');
         cachedPoints = await KSApp.getMapPoints();
         renderMapPoints();
       } catch (err) { showAlert(alertEl, 'error', err.message); }
@@ -1133,6 +1136,7 @@
     }
 
     checkAdmin();
+    });
   </script>
 </body>
 </html>
